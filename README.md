@@ -7,20 +7,20 @@ every project — locally and in remote (cloud) Claude Code sessions.
 
 ## Layout
 
+The repository is **both the marketplace and the plugin** — there is no `plugins/`
+subdirectory.
+
 ```
 claude-tools/
 ├── .claude-plugin/
-│   └── marketplace.json          # marketplace catalog (repo root = marketplace)
-├── plugins/
-│   └── dev-framework/            # the plugin itself
-│       ├── .claude-plugin/
-│       │   └── plugin.json       # plugin manifest
-│       ├── agents/               # subagent definitions (*.md)
-│       ├── commands/             # flat slash-commands (*.md)
-│       ├── skills/               # skills (<name>/SKILL.md)
-│       ├── workflows/            # workflow scripts (*.js)
-│       ├── hooks/hooks.json      # event hooks
-│       └── rules/                # staging area for rule text (see docs/install.md)
+│   ├── marketplace.json          # marketplace catalog, source: "./"
+│   └── plugin.json               # plugin manifest
+├── agents/                       # subagent definitions (*.md)
+├── commands/                     # flat slash-commands (*.md)
+├── skills/                       # skills (<name>/SKILL.md)
+├── workflows/                    # workflow scripts (*.js)
+├── hooks/hooks.json              # event hooks
+├── rules/                        # staging area for rule text
 ├── docs/
 │   ├── install.md                # local and remote setup
 │   └── authoring.md              # how to add a component
@@ -29,8 +29,23 @@ claude-tools/
     └── validate.sh               # local validation
 ```
 
-Components are auto-discovered from their default directories — `plugin.json` only
-carries metadata, so adding a skill or an agent means dropping a file in and committing.
+### Why the plugin sits at the repository root
+
+With the plugin under `plugins/dev-framework/`, claude.ai read `marketplace.json` but
+never descended into the subdirectory: the plugin appeared in the settings UI with **no
+skills and no agents**, and its agents were genuinely absent from cloud sessions. Local
+installs were unaffected, because the CLI clones the whole repository.
+
+Collapsing the two roots fixes it, and has a second effect: paths in a marketplace entry
+resolve from the *marketplace* root, so `./agents/*.md` is now valid there. That is why
+the entry can list its agents — declaring them under the old layout silently loaded zero
+agents.
+
+`agents` takes **file paths, not a directory** (`"./agents"` fails validation), so the
+list is explicit. `scripts/validate.sh` fails if it drifts from the folder.
+
+Skills, commands, workflows and hooks are still auto-discovered from their default
+directories — only `agents` is declared.
 
 ## Install
 

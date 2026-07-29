@@ -15,14 +15,33 @@ while IFS= read -r file; do
     echo "  FAIL $file"
     status=1
   fi
-done < <(find .claude-plugin plugins -name '*.json' -not -path '*/node_modules/*')
+done < <(find .claude-plugin -name '*.json' -not -path '*/node_modules/*')
+
+# The marketplace entry lists every agent by name so claude.ai can show the inventory
+# without cloning the repo. `agents` takes files, not a directory, so the list is manual —
+# catch an agent added to the folder but never declared.
+echo "→ checking agent declarations are in sync"
+python3 - <<'PY' || status=1
+import json, glob, os, sys
+
+on_disk = sorted('./agents/' + os.path.basename(f) for f in glob.glob('agents/*.md'))
+declared = json.load(open('.claude-plugin/marketplace.json'))['plugins'][0].get('agents', [])
+missing, extra = set(on_disk) - set(declared), set(declared) - set(on_disk)
+for m in sorted(missing):
+    print(f"  FAIL {m} exists but is not declared in marketplace.json")
+for e in sorted(extra):
+    print(f"  FAIL {e} is declared but missing on disk")
+if not missing and not extra:
+    print(f"  ok   marketplace.json ({len(declared)} agents)")
+sys.exit(1 if missing or extra else 0)
+PY
 
 # Not --strict: the missing `version` field is deliberate (see README, "Versioning")
 # and --strict would turn that warning into a failure. Warnings still show up below.
 if command -v claude >/dev/null 2>&1; then
-  for plugin in plugins/*/; do
-    echo "→ claude plugin validate ${plugin%/}"
-    claude plugin validate "${plugin%/}" || status=1
+  for plugin in .; do
+    echo "→ claude plugin validate ."
+    claude plugin validate . || status=1
   done
 else
   echo "→ claude CLI not found, skipping plugin validation"

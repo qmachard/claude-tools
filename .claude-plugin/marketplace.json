@@ -9,9 +9,18 @@
   "plugins": [
     {
       "name": "dev-framework",
-      "source": "./plugins/dev-framework",
+      "source": "./",
       "description": "Core development framework: agents, skills, workflows and hooks shared across all projects.",
-      "category": "development"
+      "category": "development",
+      "agents": [
+        "./agents/team-architect.md",
+        "./agents/team-dev-back.md",
+        "./agents/team-dev-front.md",
+        "./agents/team-dev.md",
+        "./agents/team-pm.md",
+        "./agents/team-seo.md",
+        "./agents/team-ux.md"
+      ]
     }
   ]
 }

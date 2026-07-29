@@ -1,8 +1,13 @@
 # Authoring components
 
-Everything lives under `plugins/dev-framework/`. Components are auto-discovered from
-their default directory, so no manifest edit is needed — drop the file in, validate,
-commit.
+Components live at the repository root, which is also the plugin root. Skills, commands,
+workflows and hooks are auto-discovered from their default directory — drop the file in,
+validate, commit.
+
+**Agents are the exception**: add the file to `agents/`, then add its path to the
+`agents` array in `.claude-plugin/marketplace.json`. That list is what claude.ai reads to
+show the inventory without cloning the repository. `scripts/validate.sh` fails if you
+forget.
 
 Components are namespaced by the plugin name: a skill `code-review` is invoked as
 `/dev-framework:code-review`, an agent `reviewer` appears as `dev-framework:reviewer`.
