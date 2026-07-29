@@ -13,14 +13,5 @@
     "agents",
     "skills",
     "development"
-  ],
-  "agents": [
-    "./agents/team-architect.md",
-    "./agents/team-dev-back.md",
-    "./agents/team-dev-front.md",
-    "./agents/team-dev.md",
-    "./agents/team-pm.md",
-    "./agents/team-seo.md",
-    "./agents/team-ux.md"
   ]
 }
