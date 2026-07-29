@@ -1,91 +1,80 @@
 # claude-tools
 
-Personal Claude Code development framework, distributed as a **plugin marketplace**.
+Personal Claude Code development framework: agents and skills shared across projects.
 
-One versioned source of truth for the agents, skills, workflows and hooks used across
-every project — locally and in remote (cloud) Claude Code sessions.
+Released as versioned GitHub releases and installed into a project's `.claude/`
+directory by a bash script. The installed files are committed to the host project — that
+is what makes them available in remote (cloud) Claude Code sessions, which only ever see
+a clone of the repository.
 
 ## Layout
 
-The repository is **both the marketplace and the plugin** — there is no `plugins/`
-subdirectory.
-
 ```
 claude-tools/
-├── .claude-plugin/
-│   ├── marketplace.json          # marketplace catalog, source: "./"
-│   └── plugin.json               # plugin manifest
-├── agents/                       # subagent definitions (*.md)
-├── commands/                     # flat slash-commands (*.md)
-├── skills/                       # skills (<name>/SKILL.md)
-├── workflows/                    # workflow scripts (*.js)
-├── hooks/hooks.json              # event hooks
-├── rules/                        # staging area for rule text
-├── docs/
-│   ├── install.md                # local and remote setup
-│   └── authoring.md              # how to add a component
+├── agents/        # subagent definitions (*.md)      → .claude/agents/
+├── skills/        # skills (<name>/SKILL.md)         → .claude/skills/
+├── commands/      # flat slash-commands (*.md)       → .claude/commands/
+├── rules/         # rule markdown                    → .claude/rules/
+├── install.sh     # installer
 └── scripts/
-    ├── install.sh                # declare the marketplace in a host project
-    └── validate.sh               # local validation
+    └── validate.sh
 ```
 
-### Why the plugin sits at the repository root
+These four directories map onto the project-level locations Claude Code loads directly
+from a repository clone. Hooks and workflows aren't installed: hooks belong in the host
+project's `settings.json` rather than a directory, and there is no project-level
+`workflows/` location.
 
-With the plugin under `plugins/dev-framework/`, claude.ai read `marketplace.json` but
-never descended into the subdirectory: the plugin appeared in the settings UI with **no
-skills and no agents**, and its agents were genuinely absent from cloud sessions. Local
-installs were unaffected, because the CLI clones the whole repository.
+## Install into a project
 
-Collapsing the two roots fixes it, and has a second effect: paths in a marketplace entry
-resolve from the *marketplace* root, so `./agents/*.md` is now valid there. That is why
-the entry can list its agents — declaring them under the old layout silently loaded zero
-agents.
-
-The two component fields behave differently:
-
-- `agents` takes **file paths, not a directory** (`"./agents"` fails validation), so
-  every agent is listed. `scripts/validate.sh` fails if the list drifts from the folder.
-- `skills` takes the **containing directory** (`"./skills"`), and that matters: pointing
-  at each skill directory instead makes the `name` in its `SKILL.md` frontmatter win over
-  the folder name, which would turn `workflow-apex` into `apex`.
-
-Commands, workflows and hooks are auto-discovered from their default directories.
-
-## Install
-
-**Locally**, once per machine — covers every project, nothing to add per project:
+From the project root:
 
 ```bash
-claude plugin marketplace add https://github.com/qmachard/claude-tools.git
-claude plugin install dev-framework@claude-tools
+gh api repos/qmachard/claude-tools/contents/install.sh -H "Accept: application/vnd.github.raw" | bash
 ```
 
-**For remote (cloud) sessions**, once per project — cloud sessions never see
-`~/.claude/`, so the project must declare the marketplace itself:
+This repository is private, so the fetch goes through `gh` rather than a plain `curl`.
+
+Pin a version by passing a tag, otherwise the latest release is used:
 
 ```bash
-./scripts/install.sh /path/to/my-project
+./install.sh v0.1.0
 ```
 
-Full details, including why HTTPS matters and how a private repo still works in the
-cloud: [docs/install.md](docs/install.md).
+Then commit — the point of the whole thing:
+
+```bash
+git add .claude && git commit -m "⬆️ Install claude-tools"
+```
+
+### Updating
+
+Re-run the installer. It reads `.claude/.claude-tools.json`, removes exactly what the
+previous run wrote, and installs the new version. Files you added to `.claude/` yourself
+are left alone.
+
+## Release
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+The tag triggers CI, which validates the contents and publishes the release. The
+installer downloads the release's source archive, so no assets need uploading.
 
 ## Add a component
 
-See [docs/authoring.md](docs/authoring.md).
+Drop the file in the matching directory and commit — nothing to declare.
 
-## Versioning
+- **Agent**: `agents/<name>.md`, with `name` and `description` in the frontmatter.
+- **Skill**: `skills/<name>/SKILL.md`, plus any supporting files alongside it.
 
-`plugin.json` intentionally has **no `version` field**. Claude Code then resolves the
-version from the git commit SHA, so every push to `main` is picked up on the next
-`/plugin update`. Adding an explicit `version` would freeze consumers until it is
-bumped by hand.
-
-## Validate
+Keep a skill's frontmatter `name` equal to its folder name. Claude Code resolves skills
+by folder, so a diverging `name` is a trap; `scripts/validate.sh` warns about it.
 
 ```bash
 ./scripts/validate.sh
 ```
 
-Runs `claude plugin validate` on each plugin and checks the marketplace JSON.
-Also enforced in CI on every push and pull request.
+Checks agent frontmatter, skill structure and installer syntax. Runs in CI on every push
+and before every release.
