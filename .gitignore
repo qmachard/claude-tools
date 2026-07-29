@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+*.log
+
+# Local Claude Code state — never versioned
+.claude/settings.local.json
