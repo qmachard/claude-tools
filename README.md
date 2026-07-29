@@ -41,11 +41,15 @@ resolve from the *marketplace* root, so `./agents/*.md` is now valid there. That
 the entry can list its agents — declaring them under the old layout silently loaded zero
 agents.
 
-`agents` takes **file paths, not a directory** (`"./agents"` fails validation), so the
-list is explicit. `scripts/validate.sh` fails if it drifts from the folder.
+The two component fields behave differently:
 
-Skills, commands, workflows and hooks are still auto-discovered from their default
-directories — only `agents` is declared.
+- `agents` takes **file paths, not a directory** (`"./agents"` fails validation), so
+  every agent is listed. `scripts/validate.sh` fails if the list drifts from the folder.
+- `skills` takes the **containing directory** (`"./skills"`), and that matters: pointing
+  at each skill directory instead makes the `name` in its `SKILL.md` frontmatter win over
+  the folder name, which would turn `workflow-apex` into `apex`.
+
+Commands, workflows and hooks are auto-discovered from their default directories.
 
 ## Install
 

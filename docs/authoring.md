@@ -9,6 +9,10 @@ validate, commit.
 show the inventory without cloning the repository. `scripts/validate.sh` fails if you
 forget.
 
+Skills need no manifest edit — `marketplace.json` declares the `./skills` directory once,
+and new subdirectories are picked up automatically. Keep the frontmatter `name` matching
+the folder name to avoid surprises: the two are used in different resolution paths.
+
 Components are namespaced by the plugin name: a skill `code-review` is invoked as
 `/dev-framework:code-review`, an agent `reviewer` appears as `dev-framework:reviewer`.
 

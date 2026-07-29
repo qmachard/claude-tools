@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "claude-tools",
-  "description": "Personal Claude Code development framework — shared across projects as a git submodule.",
+  "description": "Personal Claude Code development framework.",
   "owner": {
     "name": "Quentin Machard",
     "url": "https://github.com/qmachard"
@@ -20,6 +20,9 @@
         "./agents/team-pm.md",
         "./agents/team-seo.md",
         "./agents/team-ux.md"
+      ],
+      "skills": [
+        "./skills"
       ]
     }
   ]
