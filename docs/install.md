@@ -1,34 +1,55 @@
-# Install in a host project
+# Install
 
-## Automated
+Two independent setups. Local sessions read your user settings; cloud sessions only
+read the repository. Do both if you work in both places.
 
-From the `claude-tools` checkout:
-
-```bash
-./scripts/install.sh /path/to/my-project
-```
-
-The script adds the submodule at `.claude-tools/`, then merges the marketplace and
-plugin entries into the host project's `.claude/settings.json`.
-
-## Manual
-
-### 1. Add the submodule
+## Local — once per machine, covers every project
 
 ```bash
-cd /path/to/my-project
-git submodule add git@github.com:qmachard/claude-tools.git .claude-tools
+claude plugin marketplace add https://github.com/qmachard/claude-tools.git
+claude plugin install dev-framework@claude-tools
 ```
 
-### 2. Declare the marketplace in `.claude/settings.json`
+This writes to `~/.claude/settings.json`, so the plugin is active in every project on
+this machine. Nothing to add to individual projects.
+
+Refresh after a push to `main`:
+
+```bash
+claude plugin update dev-framework@claude-tools
+```
+
+### Prerequisite: HTTPS git credentials
+
+The repository is private, and the marketplace is cloned over HTTPS. Wire your `gh`
+token into git once:
+
+```bash
+gh auth setup-git
+```
+
+Without it, the clone fails with `Repository not found` — which is what GitHub returns
+for a private repo when authentication didn't succeed.
+
+## Remote (cloud sessions) — once per project
+
+Plugins enabled only in your user settings are **not** available in cloud sessions: the
+session VM is a fresh clone of the project, and never sees `~/.claude/`. The project
+has to declare the marketplace itself.
+
+```bash
+/path/to/claude-tools/scripts/install.sh /path/to/my-project
+```
+
+Or write `.claude/settings.json` by hand and commit it:
 
 ```json
 {
   "extraKnownMarketplaces": {
     "claude-tools": {
       "source": {
-        "source": "directory",
-        "path": "./.claude-tools"
+        "source": "git",
+        "url": "https://github.com/qmachard/claude-tools.git"
       }
     }
   },
@@ -38,69 +59,37 @@ git submodule add git@github.com:qmachard/claude-tools.git .claude-tools
 }
 ```
 
-Commit both files. On the next trusted launch, Claude Code prompts to install the
-marketplace and enable the plugin.
+Claude Code installs the plugin at session start, before Claude begins working.
 
-### 3. Reload
+### Why a private repo works
 
-```
-/reload-plugins
-```
+A cloud session can reach any repository the connected GitHub account can see, not only
+the one attached to the session. Git credentials are swapped in by the GitHub proxy, and
+cloning and fetching work normally — only the GitHub *API* and release-asset requests are
+restricted to attached repositories. So `claude-tools` stays private.
 
-## Cloning a project that uses it
+### Why `git` + HTTPS and not the `github` shorthand
 
-```bash
-git clone --recurse-submodules git@github.com:qmachard/my-project.git
-```
+A `github` `owner/repo` source clones over **SSH** by default, and a cloud VM has no SSH
+key of yours. An explicit HTTPS URL authenticates through the GitHub proxy in the cloud,
+and through the `gh` credential helper locally — one config that works in both places.
 
-On an existing checkout:
-
-```bash
-git submodule update --init --recursive
-```
-
-## Why `directory` and not `github`
-
-A `directory` source points at the submodule already present in the checkout: no
-network call, no separate authentication for this private repository. That matters
-for remote Claude Code sessions, where the workspace is cloned but a second private
-repo may not be reachable.
-
-The trade-off: the framework version is pinned by the submodule commit. Updating is
-explicit, which is the desired behaviour here.
-
-To use the GitHub source instead — one less submodule, always on `main`, but requires
-git credentials for the private repo in every environment:
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "claude-tools": {
-      "source": { "source": "github", "repo": "qmachard/claude-tools" },
-      "autoUpdate": true
-    }
-  }
-}
-```
-
-## Update the framework in a host project
-
-```bash
-cd /path/to/my-project
-git submodule update --remote .claude-tools
-git add .claude-tools && git commit -m "⬆️ Update claude-tools"
-```
-
-Then `/reload-plugins` in Claude Code.
+The alternative is to keep the shorthand and set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` in
+the cloud environment's variables at [claude.ai/code](https://claude.ai/code). That means
+configuring the environment separately, so the explicit URL is preferred here.
 
 ## Shared rules
 
-Claude Code has no native `rules` component. Files under
-`plugins/dev-framework/rules/` are plain markdown, imported from the host project's
-`CLAUDE.md`:
+Claude Code has no native `rules` plugin component, and a plugin is installed into a
+cache directory rather than checked out into the project — so there is no stable path a
+project's `CLAUDE.md` can `@`-import.
 
-```markdown
-@.claude-tools/plugins/dev-framework/rules/git-commit.md
-```
+Two options that do work:
 
-This only works with the submodule install — the path must exist in the checkout.
+- **Ship the rule as a skill** (`skills/<name>/SKILL.md`). This is the plugin-native
+  route: it travels with the plugin and works identically locally and in the cloud.
+- **Keep it in the host project** under `.claude/rules/`, which cloud sessions load
+  straight from the clone. Right for anything project-specific anyway.
+
+The `rules/` directory in the plugin is kept as a staging area for rule text that hasn't
+been turned into a skill yet.

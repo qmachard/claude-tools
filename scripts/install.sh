@@ -1,52 +1,44 @@
 #!/usr/bin/env bash
-# Install claude-tools into a host project as a git submodule and wire it up
-# in the project's .claude/settings.json.
+# Declare the claude-tools marketplace in a host project's .claude/settings.json,
+# so the plugin is available in remote (cloud) sessions for that project.
 #
-# Usage: ./scripts/install.sh /path/to/host-project [submodule-path]
+# Local sessions don't need this: install the plugin once at user scope with
+#   claude plugin marketplace add https://github.com/qmachard/claude-tools.git
+#   claude plugin install dev-framework@claude-tools
+#
+# Usage: ./scripts/install.sh /path/to/host-project
 
 set -euo pipefail
 
-REPO_URL="git@github.com:qmachard/claude-tools.git"
+# HTTPS, not the owner/repo shorthand: the shorthand clones over SSH, and a cloud
+# session VM has no SSH key. HTTPS authenticates through the GitHub proxy in the
+# cloud, and through `gh auth setup-git` locally.
+REPO_URL="https://github.com/qmachard/claude-tools.git"
 MARKETPLACE="claude-tools"
 PLUGIN="dev-framework"
 
 die() { echo "error: $*" >&2; exit 1; }
 
 TARGET="${1:-}"
-SUBMODULE_PATH="${2:-.claude-tools}"
-
-[ -n "$TARGET" ] || die "usage: $0 /path/to/host-project [submodule-path]"
+[ -n "$TARGET" ] || die "usage: $0 /path/to/host-project"
 [ -d "$TARGET" ] || die "not a directory: $TARGET"
 
 cd "$TARGET"
-git rev-parse --git-dir >/dev/null 2>&1 || die "not a git repository: $TARGET"
 command -v python3 >/dev/null 2>&1 || die "python3 is required"
 
-# --- submodule ---------------------------------------------------------------
-if [ -e "$SUBMODULE_PATH" ]; then
-  echo "→ $SUBMODULE_PATH already exists, skipping submodule add"
-else
-  echo "→ adding submodule at $SUBMODULE_PATH"
-  git submodule add "$REPO_URL" "$SUBMODULE_PATH"
-fi
-
-# --- settings ----------------------------------------------------------------
 mkdir -p .claude
 SETTINGS=".claude/settings.json"
 [ -f "$SETTINGS" ] || echo '{}' > "$SETTINGS"
 
 echo "→ updating $SETTINGS"
-SUBMODULE_PATH="$SUBMODULE_PATH" \
-MARKETPLACE="$MARKETPLACE" \
-PLUGIN="$PLUGIN" \
-SETTINGS="$SETTINGS" \
+REPO_URL="$REPO_URL" MARKETPLACE="$MARKETPLACE" PLUGIN="$PLUGIN" SETTINGS="$SETTINGS" \
 python3 <<'PY'
 import json, os, sys
 
 path = os.environ["SETTINGS"]
 marketplace = os.environ["MARKETPLACE"]
 plugin = os.environ["PLUGIN"]
-submodule = os.environ["SUBMODULE_PATH"]
+url = os.environ["REPO_URL"]
 
 with open(path) as f:
     raw = f.read().strip() or "{}"
@@ -56,7 +48,7 @@ except json.JSONDecodeError as e:
     sys.exit(f"error: {path} is not valid JSON ({e})")
 
 settings.setdefault("extraKnownMarketplaces", {})[marketplace] = {
-    "source": {"source": "directory", "path": f"./{submodule}"}
+    "source": {"source": "git", "url": url}
 }
 settings.setdefault("enabledPlugins", {})[f"{plugin}@{marketplace}"] = True
 
@@ -67,10 +59,8 @@ PY
 
 cat <<EOF
 
-Done. Next steps:
+Done. Commit the file so cloud sessions pick it up:
 
-  git add .gitmodules $SUBMODULE_PATH $SETTINGS
-  git commit -m "✨ Add claude-tools framework"
-
-Then in Claude Code: /reload-plugins
+  git add $SETTINGS
+  git commit -m "✨ Enable claude-tools dev-framework"
 EOF
