@@ -15,15 +15,16 @@ claude-tools/
 │   └── dev-framework/            # the plugin itself
 │       ├── .claude-plugin/
 │       │   └── plugin.json       # plugin manifest
-│       ├── agents/               # subagent definitions (*.md)
+│       ├── agents/               # 14 subagent definitions (*.md)
 │       ├── commands/             # flat slash-commands (*.md)
-│       ├── skills/               # skills (<name>/SKILL.md)
+│       ├── skills/               # 20 skills (<name>/SKILL.md)
 │       ├── workflows/            # workflow scripts (*.js)
 │       ├── hooks/hooks.json      # event hooks
 │       └── rules/                # staging area for rule text (see docs/install.md)
 ├── docs/
 │   ├── install.md                # local and remote setup
-│   └── authoring.md              # how to add a component
+│   ├── authoring.md              # how to add a component
+│   └── templates/                # starting points for a new agent/skill/workflow
 └── scripts/
     ├── install.sh                # declare the marketplace in a host project
     └── validate.sh               # local validation
@@ -53,7 +54,19 @@ cloud: [docs/install.md](docs/install.md).
 
 ## Add a component
 
-See [docs/authoring.md](docs/authoring.md).
+See [docs/authoring.md](docs/authoring.md), and the starting points in
+[docs/templates/](docs/templates).
+
+## Cross-component references
+
+Skills and agents call each other by **bare name** — `subagent_type: "team-dev-front"`,
+`/explore`, `Skill tool: code-review` — not by the namespaced `dev-framework:` form.
+This is deliberate: the bare names stay valid as long as nothing else defines the same
+name, and they don't couple the content to the plugin's name.
+
+The consequence: don't reintroduce a user-scope agent or skill under a name this plugin
+already uses. That's why the `~/.claude/agents` and `~/.claude/skills` symlinks were
+removed when this content moved here.
 
 ## Versioning
 
