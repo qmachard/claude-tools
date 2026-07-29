@@ -1,0 +1,9 @@
+project_type,detection_signals,key_questions,skip_sections,innovation_signals
+web_app,"website,web application,browser,SPA,PWA","SPA or MPA?;Browser support?;SEO needed?;Real-time?;Accessibility?","native_features;cli_commands","New interaction;WebAssembly"
+mobile_app,"iOS,Android,app,mobile,smartphone","Native or cross-platform?;Offline needed?;Push notifications?;Device features?;Store compliance?","desktop_features;cli_commands","Gesture innovation;AR/VR"
+api_backend,"API,REST,GraphQL,backend,service,microservice","Endpoints needed?;Auth method?;Rate limits?;Versioning?;SDK needed?","ux_ui;visual_design","API composition;New protocol"
+saas_b2b,"SaaS,B2B,platform,dashboard,teams,enterprise","Multi-tenant?;Permission model?;Subscription tiers?;Integrations?","cli_interface;mobile_first","Workflow automation;AI agents"
+cli_tool,"CLI,command line,terminal,bash,script","Interactive or scriptable?;Output formats?;Config method?;Shell completion?","visual_design;ux_principles","Natural language CLI;AI commands"
+full_stack,"full-stack,complete,frontend+backend","Full-stack or split services?;SSR needed?;API-first?","","New paradigm"
+desktop_app,"desktop,Windows,Mac,Linux,Electron,Tauri","Cross-platform?;Auto-update?;System integration?;Offline?","web_seo;mobile_features","Desktop AI;System automation"
+iot_embedded,"IoT,embedded,device,sensor,hardware","Hardware specs?;Connectivity?;Power constraints?;OTA updates?","visual_ui;browser_support","Edge AI;New sensors"
