@@ -10,9 +10,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
-
-      - name: Validate marketplace and plugins
-        run: ./scripts/validate.sh
+      - run: ./scripts/validate.sh

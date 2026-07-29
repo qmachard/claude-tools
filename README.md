@@ -1,109 +1,94 @@
 # claude-tools
 
-Personal Claude Code development framework, distributed as a **plugin marketplace**.
+Personal Claude Code development framework: agents and skills shared across projects,
+installed by script into `.claude/`.
 
-One versioned source of truth for the agents and skills used across projects — locally
-and in remote (cloud) sessions.
+## Prerequisite
 
-## Layout
+The [GitHub CLI](https://cli.github.com) (`gh`), authenticated:
 
-The repository is **both the marketplace and the plugin**: there is no `plugins/`
-subdirectory, and the marketplace entry uses `"source": "./"`.
-
+```bash
+brew install gh && gh auth login
 ```
-claude-tools/
-├── .claude-plugin/
-│   ├── marketplace.json     # catalog
-│   └── plugin.json          # plugin manifest
-├── agents/                  # subagent definitions (*.md)
-├── commands/                # flat slash-commands (*.md)
-├── skills/                  # skills (<name>/SKILL.md)
-├── workflows/               # workflow scripts (*.js)
-├── hooks/hooks.json         # event hooks
-├── rules/                   # staging area for rule text
-└── scripts/validate.sh
-```
+
+This repository is private, so a plain `curl` gets a 404 — `gh` carries the
+authentication. It is the only requirement; the installer is POSIX `sh` and uses nothing
+else.
 
 ## Install
 
-### Globally, for every project on this machine
+From the root of a project:
 
 ```bash
-claude plugin marketplace add https://github.com/qmachard/claude-tools.git
-claude plugin install dev-framework@claude-tools
+gh api repos/qmachard/claude-tools/contents/install.sh -H "Accept: application/vnd.github.raw" | sh
 ```
 
-This writes to `~/.claude/settings.json`. Refresh after a push with
-`claude plugin update dev-framework@claude-tools`.
+The installer asks where to install, then shows tick-boxes for the agents and skills:
 
-The repository is private and the marketplace is cloned over HTTPS, so wire your `gh`
-token into git once — otherwise the clone fails with `Repository not found`, which is
-what GitHub returns for a private repo when authentication didn't succeed:
+```
+  Agents
+  ↑↓ move · space toggle · a all · n none · enter confirm
+  ❯ [x] team-architect
+    [x] team-dev
+    [ ] team-seo
+```
+
+Everything is preselected — untick what you don't want.
+
+### Scopes
+
+| Scope | Location | Use it for |
+| :--- | :--- | :--- |
+| `project` | `./.claude` | Commit it, and remote (cloud) sessions get it too |
+| `global` | `~/.claude` | This machine only |
+
+Cloud sessions only ever see a clone of the project, never your `~/.claude`, so anything
+that must work remotely belongs in the project scope **and has to be committed**.
+
+### Without the questions
 
 ```bash
-gh auth setup-git
+sh install.sh --all                                  # everything, project scope
+sh install.sh --scope global --agents team-pm,team-ux --skills none
+sh install.sh --agents 1,3-5 --skills all            # indices and ranges work too
+sh install.sh --ref v1.2.0                           # install from a tag or branch
 ```
 
-### Per project, including cloud sessions
+Any flag turns off the onboarding, which is what makes the script usable in CI. It also
+falls back to a numbered prompt when the terminal can't do raw mode.
 
-A plugin enabled only in your user settings is **not** available in a cloud session: the
-session VM is a fresh clone of the project and never sees `~/.claude/`. The project has
-to declare the marketplace itself, in a committed `.claude/settings.json`:
+## Updating
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "claude-tools": {
-      "source": {
-        "source": "git",
-        "url": "https://github.com/qmachard/claude-tools.git"
-      }
-    }
-  },
-  "enabledPlugins": {
-    "dev-framework@claude-tools": true
-  }
-}
+Re-run the installer. It reads `.claude/.claude-tools.json`, removes exactly what the
+previous run wrote, then installs the new selection. Files you put in `.claude/`
+yourself are never touched: if a name collides with something the manifest doesn't
+track — a symlink to another checkout, say — the installer stops and asks before
+overwriting, and refuses outright in non-interactive mode unless you pass `--force`.
+
+## Layout
+
 ```
-
-Claude Code installs the plugin at session start. A cloud session can reach any
-repository the connected GitHub account can see, so a private marketplace is fine.
-
-The URL is spelled out rather than using the `owner/repo` shorthand on purpose: the
-shorthand clones over SSH, and a cloud VM has none of your keys.
-
-## Versioning
-
-`plugin.json` deliberately carries **no `version` field**, so Claude Code falls back to
-the git commit SHA and every push to `main` is picked up on the next
-`claude plugin update`. Setting a version would freeze consumers until it is bumped by
-hand.
+claude-tools/
+├── agents/        # subagent definitions (*.md)   → .claude/agents/
+├── skills/        # skills (<name>/SKILL.md)      → .claude/skills/
+├── install.sh     # installer
+├── lib/tui.sh     # the checkbox UI, sourced from the downloaded archive
+└── scripts/validate.sh
+```
 
 ## Add a component
 
-Drop the file in and commit — with one exception.
+Drop the file in and commit — nothing to declare.
 
-- **Skill**: `skills/<name>/SKILL.md`. Nothing to declare; `marketplace.json` points at
-  the `./skills` directory and new subdirectories are picked up automatically.
-- **Agent**: `agents/<name>.md`, **and** add its path to the `agents` array in
-  `marketplace.json`.
+- **Agent**: `agents/<name>.md`, with `name` and `description` in the frontmatter.
+- **Skill**: `skills/<name>/SKILL.md`, plus any supporting files alongside it.
 
-Two manifest quirks are worth knowing, both learned the hard way:
-
-- `agents` accepts **file paths only** — `"./agents"` fails validation — hence the
-  explicit list. `scripts/validate.sh` fails if it drifts from the folder.
-- `skills` must point at the **containing directory**. Listing each skill directory
-  instead makes the `name` in its `SKILL.md` frontmatter win over the folder name, which
-  silently renames `workflow-apex` to `apex`.
-
-Keep a skill's frontmatter `name` equal to its folder name; `validate.sh` warns when
-they diverge.
-
-## Validate
+Keep a skill's frontmatter `name` equal to its folder name: Claude Code resolves skills
+by folder, so a diverging `name` is a trap. `scripts/validate.sh` warns about it, and
+checks agent frontmatter and installer syntax:
 
 ```bash
 ./scripts/validate.sh
 ```
 
-Checks JSON syntax, that declared agents match the folder, skill structure, and runs
-`claude plugin validate`. Enforced in CI on every push and pull request.
+Runs in CI on every push and pull request.
