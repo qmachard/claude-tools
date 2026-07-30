@@ -45,6 +45,11 @@ Everything is preselected — untick what you don't want.
 Cloud sessions only ever see a clone of the project, never your `~/.claude`, so anything
 that must work remotely belongs in the project scope **and has to be committed**.
 
+Commit `.claude/.claude-tools.json` along with the rest. It records the ref that was
+installed and the exact files the installer wrote, which is what lets a later run — from
+another clone or another machine — clean up before reinstalling instead of treating those
+files as yours and refusing to touch them.
+
 ### Without the questions
 
 ```bash
