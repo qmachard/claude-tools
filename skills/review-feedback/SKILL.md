@@ -1,103 +1,138 @@
 ---
 name: review-feedback
 description: Load PR review feedback and apply corrections immediately
+argument-hint: "[PR number | owner/repo#N | PR URL]"
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob
 ---
 
-# Review Feedback
+# Review Feedback — Apply PR Review Corrections
 
-Charger tes retours de review et appliquer les corrections directement.
+Load the review comments on a pull request and apply the corrections directly.
+
+## Interactive Stops (CRITICAL — overrides permission mode)
+
+Every confirmation, clarification, or choice point in this workflow **MUST** be performed by calling the `AskUserQuestion` tool — never as plain text expecting a reply, never as a "let me know" sentence, never as a presented summary followed by silence.
+
+- `AskUserQuestion` forces a real stop and waits for the user input, **even when permission mode is `bypassPermissions`**. Plain text prompts do NOT stop in bypass mode — Claude will silently continue.
+- This applies to: the Phase 3 apply gate, any ambiguous correction, and any failing test that needs guidance.
+- The commit at the end of Phase 4 is authorized by the Phase 3 gate. Pushing is NOT — never push.
+
+## Context
+
+- Current branch: !`git branch --show-current`
+- Working tree status: !`git status --short`
+- Current PR: !`gh pr view --json number,title,state,url 2>/dev/null || echo "none"`
 
 ## Usage
 
-Invoque ce skill sans argument pour la PR en cours, ou avec un numéro/URL :
+Invoke without an argument for the current PR, or pass a number, `owner/repo#N`, or a URL:
 
 ```
-/review-feedback                                    # PR en cours
+/review-feedback                                    # current PR
 /review-feedback 123                                # PR #123
-/review-feedback owner/repo#123                     # PR externe
+/review-feedback owner/repo#123                     # external PR
 /review-feedback https://github.com/owner/repo/pull/123
+```
+
+## State Variables
+
+```
+{pr_ref}              - PR number, owner/repo#N, or URL (defaults to current branch's PR)
+{pr_title}            - PR title
+{required_changes}    - Comments that map to a directly applicable change
+{discussions}         - Comments needing clarification before acting
+{suggestions}         - Nice-to-have comments, not critical
+{files_modified}      - Files changed while applying corrections
 ```
 
 ## Workflow
 
-### Phase 1 : Fetch
+```
+Phase 1 Fetch → Phase 2 Analyze → Phase 3 Present → Phase 4 Act
+```
 
-Récupère les détails de la PR et tes commentaires de review :
-1. Determine PR : déduis de la branche en cours ou utilise l'argument passé
-2. Fetch PR details : `gh pr view <PR>`
-3. Fetch comments : `gh api repos/:owner/:repo/pulls/:number/comments`
-4. Fetch review status : `gh pr status` pour voir l'état global
+### Phase 1 — Fetch
 
-**Arrête si :**
-- Pas de PR en cours ET aucun argument fourni
-- La PR n'existe pas ou t'as pas d'accès
+Retrieve the PR details and its review comments:
 
-### Phase 2 : Analyze
+1. **Determine the PR**: use the argument if provided, otherwise infer it from the current branch
+2. **Fetch details**: `gh pr view <PR>`
+3. **Fetch comments**: `gh api repos/:owner/:repo/pulls/:number/comments`
+4. **Fetch review status**: `gh pr status` for the overall state
 
-Parse et synthétise tes retours :
-1. Groupe les commentaires par fichier
-2. Identifie les patterns :
-   - Corrections requises (changements directement applicables)
-   - Questions/discussions (retours qui demandent clarification)
-   - Suggestions (nice-to-have, pas critique)
-3. Vérifie les statuts CI/tests
-4. Synthétise en structuré : JSON ou liste claire
+**Stop if:**
+- No PR on the current branch AND no argument provided
+- The PR does not exist or is not accessible
 
-### Phase 3 : Present
+### Phase 2 — Analyze
 
-Affiche les retours de manière structurée :
+Parse and synthesize the feedback:
+
+1. Group comments by file
+2. Classify each comment:
+   - **Required changes** — directly applicable
+   - **Discussions** — need clarification before acting
+   - **Suggestions** — nice-to-have, not critical
+3. Check CI and test statuses
+4. Produce a structured summary
+
+### Phase 3 — Present
+
+Display the feedback, grouped by classification:
+
 ```
 📋 PR: #123 "Feature title"
 👤 Reviewer: you
 ✅ Status: Ready for changes
 
-## Corrections requises (3)
+Required changes (3)
 - file.ts:42 → Change X to Y (specifics)
 - api.ts:18 → Add missing validation
 - test.ts:8 → Update assertion
 
-## Discussions (2)
+Discussions (2)
 - Should we handle edge case Z?
 
-## Suggestions (1)
+Suggestions (1)
 - Consider refactoring helper function
 ```
 
-**Demande confirmation :**
-- "Ready to apply these corrections?" → Continue à Phase 4
-- "Just show me, don't change" → Stop
-- "Need more info first" → Pause
+**Then ask (via `AskUserQuestion`)** whether to apply the corrections:
+- Apply them → continue to Phase 4
+- Show only, change nothing → stop
+- More information needed first → pause
 
-### Phase 4 : Act
+### Phase 4 — Act
 
-Applique les corrections line-by-line :
-1. Pour chaque correction :
-   - Localise le fichier et la ligne
-   - Applique le changement
-   - Vérifie la syntaxe (si possible)
-   - **Commente la correction** : explique pourquoi la correction a été appliquée (dans un commentaire de code ou dans le message de commit)
-2. Run tests si présents (npm/bun test)
-3. Si tests échouent : affiche erreurs, demande guidance
-4. Create commit avec message clair expliquant les changements appliqués
+Apply the corrections one by one:
 
-**Arrête si :**
-- User dit "cancel"
-- Trop de changements ambigus (demande clarification)
-- Tests échouent après correction
+1. For each correction:
+   - Locate the file and line
+   - Apply the change
+   - Check the syntax when possible
+   - **Explain the correction** — why it was applied, in a code comment or in the commit message
+2. Run the tests if the project has any (`npm test`, `bun test`, …)
+3. If tests fail: show the errors and ask for guidance
+4. Commit with a message that states what was applied
+
+**Stop if:**
+- The user cancels
+- Too many changes are ambiguous — ask for clarification instead of guessing
+- Tests fail after a correction
 
 ### Final
 
-- Montre le diff final
-- Affiche le statut : "✅ Done — PR ready for push"
+- Show the resulting diff
+- Report the status: `✅ Done — PR ready for push`
 
-## Key Behaviors
+## Rules
 
-- **Context-aware** : déduis la PR de la branche en cours par défaut
-- **No guessing** : si un changement est ambigu, demande clarification
-- **Test-driven** : run tests après chaque phase si présents
-- **Reversible** : tous les changements sont en git, facile à annuler
-- **Commented changes** : chaque correction est commentée pour expliquer pourquoi elle a été appliquée (contexte, justification, lien au feedback original)
+- **CONTEXT-AWARE**: infer the PR from the current branch by default
+- **NO GUESSING**: when a change is ambiguous, ask instead of picking an interpretation
+- **TEST-DRIVEN**: run the tests after applying corrections, whenever the project has them
+- **REVERSIBLE**: every change lands in git, so it stays easy to undo
+- **DOCUMENTED CHANGES**: each correction is explained — context, rationale, link back to the original comment
+- **NEVER PUSH**: commit only; pushing is the user's call
 
 ## Example
 
@@ -106,15 +141,15 @@ $ /review-feedback
 📋 PR #42 "Add user auth"
 👤 Your comments (3)
 
-Corrections requises:
+Required changes:
 1. src/auth.ts:15 → Add null check for user
 2. src/api.ts:42 → Fix type error
 3. tests/auth.test.ts:8 → Update mock
 
-Ready to apply? (y/n) y
+Apply these corrections? → yes
 ✅ Fixed src/auth.ts
 ✅ Fixed src/api.ts
 ✅ Fixed tests/auth.test.ts
 ✅ Tests passing
-✅ Commit created: "Apply review feedback"
+✅ Commit created: "🐛 Apply review feedback on user auth"
 ```
