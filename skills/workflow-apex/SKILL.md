@@ -17,6 +17,14 @@ When `{auto_mode}` is **false**, every confirmation, clarification, or choice po
 - Garde-fous marked "NEVER" (push, overwrite, auto-commit, silent doc changes) MUST use `AskUserQuestion` regardless of `{auto_mode}` value.
 - **Exception — `{pr_mode}`**: the `-p`/`--pr` flag is itself an explicit authorization to push and open a PR. When `{pr_mode}` is true, do NOT ask before pushing or creating the PR — push and create the PR directly (the branch is already guaranteed non-`main`/`master`, verified at init step-00b). The other garde-fous (overwrite, auto-commit of unrelated changes, silent doc changes) still apply.
 
+## Output Language (CRITICAL)
+
+Everything the user reads is written in **French**: step summaries, plans and analyses presented in chat, `AskUserQuestion` questions and options, validation and review reports, blocker messages, final recap. Use correct French with every accent (é, è, ê, à, ç, ô, î, ï, ù, û).
+
+The output blocks printed in this file and in `steps/*.md` are English templates — render them in French, keeping their structure, emoji, and variable names.
+
+Everything else stays in English: code, comments, identifiers, file and branch names, commit messages, PR titles and descriptions, saved output files (`templates/*.md`), and agent-to-agent prompts. Team agents are instructed in English; their findings are reported back to the user in French.
+
 ## Context
 
 - Git state: !`git status`

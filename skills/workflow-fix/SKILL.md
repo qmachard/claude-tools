@@ -16,6 +16,14 @@ When `{auto_mode}` is **false**, every confirmation, clarification, or choice po
 - In `{auto_mode}` (when true): skip the question and apply the documented default — do not call `AskUserQuestion`.
 - Garde-fous marked "NEVER" (push, overwrite, auto-commit, silent doc changes) MUST use `AskUserQuestion` regardless of `{auto_mode}` value.
 
+## Output Language (CRITICAL)
+
+Everything the user reads is written in **French**: step summaries, analysis and solution presentations, `AskUserQuestion` questions and options, verification reports, blocker messages, final recap. Use correct French with every accent (é, è, ê, à, ç, ô, î, ï, ù, û).
+
+The output blocks printed in this file and in `steps/*.md` are English templates — render them in French, keeping their structure, emoji, and variable names.
+
+Everything else stays in English: code, comments, identifiers, debug logs, file and branch names, commit messages, PR titles and descriptions, generated documents, and agent-to-agent prompts.
+
 ## Context
 
 - Git state: !`git status`

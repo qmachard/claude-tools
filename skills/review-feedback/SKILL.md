@@ -17,6 +17,14 @@ Every confirmation, clarification, or choice point in this workflow **MUST** be 
 - This applies to: the Phase 3 apply gate, any ambiguous correction, and any failing test that needs guidance.
 - The commit at the end of Phase 4 is authorized by the Phase 3 gate. Pushing is NOT — never push.
 
+## Output Language (CRITICAL)
+
+Everything the user reads is written in **French**: the Phase 3 feedback summary, `AskUserQuestion` questions and options, correction explanations, blocker messages, final status. Use correct French with every accent (é, è, ê, à, ç, ô, î, ï, ù, û).
+
+The output blocks printed in this file are English templates — render them in French, keeping their structure, emoji, and variable names. Review comments quoted from the PR stay in their original language.
+
+Everything else stays in English: code, comments, identifiers, file and branch names, and commit messages.
+
 ## Context
 
 - Current branch: !`git branch --show-current`

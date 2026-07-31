@@ -8,6 +8,14 @@ argument-hint: "[-b] [-pr] [-w] <task description>"
 
 Ship small features fast. Explore minimal context, code, validate. Done.
 
+## Output Language (CRITICAL)
+
+Everything the user reads is written in **French**: step summaries, progress lines, `AskUserQuestion` questions and options, validation reports, blocker messages, final recap. Use correct French with every accent (é, è, ê, à, ç, ô, î, ï, ù, û).
+
+The output blocks printed in this file and in `steps/*.md` are English templates — render them in French, keeping their structure, emoji, and variable names.
+
+Everything else stays in English: code, comments, identifiers, file and branch names, commit messages, PR titles and descriptions, generated documents, and agent-to-agent prompts.
+
 ## Context
 
 - Git state: !`git status`
