@@ -5,8 +5,7 @@ Strategic planning. Create file-by-file implementation strategy.
 ## Rules
 - NEVER start implementing — this is planning only
 - Structure plan by FILE, not by feature
-- Use ULTRA THINK for complex planning decisions
-- If `{teams_mode}`: create Team BEFORE any TaskCreate calls
+- Think hard before committing to a strategy — planning errors cost more than execution errors
 
 ## Process
 
@@ -30,18 +29,16 @@ Strategic planning. Create file-by-file implementation strategy.
    - Dependencies: file 1
    ```
 
-4. **Validate with `team-pm`** (Agent, subagent_type: `team-pm`) — unless economy mode:
+4. **Validate with `team-pm`** (Agent, subagent_type: `team-pm`, **`run_in_background: false`**) — unless economy mode:
    - Check acceptance criteria coverage
    - Verify each AC maps to at least one file change
    - Flag any gaps
 
-5. **Create team** (if `{teams_mode}`):
-   - Use TeamCreate with team name based on `{feature_name}`
-   - Team stays alive until step-09-finish
+5. **Create task list**:
+   - `TaskCreate` for each planned file change (`subject`, `description`, `activeForm`) — it creates tasks as `pending` with no dependencies
+   - Then wire the graph with `TaskUpdate` using `addBlockedBy` / `addBlocks` — dependencies CANNOT be set at creation time
 
-6. **Create task list**: TaskCreate for each planned file change, with dependencies
-
-7. **Present summary** and ask smart questions (not generic "ready to proceed?") — **MUST use `AskUserQuestion`**
+6. **Present summary** and ask smart questions (not generic "ready to proceed?") — **MUST use `AskUserQuestion`**
 
 ## Completion Condition
 When this step is complete, immediately load the routed next step from this step's process or Next section. Do not stop between this step and the selected next step.

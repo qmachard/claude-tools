@@ -47,7 +47,7 @@ Parse from user input (all default to `false` unless noted):
 | `worktree_mode` | `-w`, `--worktree` | Require execution inside a git worktree; commit + push after each modification (implies `-b`) |
 | `interactive_mode` | `-i`, `--interactive` | Interactive flag configuration menu |
 | `tasks_mode` | `-k`, `--tasks` | Break plan into task files with dependencies |
-| `teams_mode` | `--teams` | Use team agents for parallel execution (implies `-k`) |
+| `teams_mode` | `--teams` | Deterministic multi-agent orchestration via the `Workflow` tool (implies `-k`) |
 
 ## Team Agents
 
@@ -60,6 +60,25 @@ Parse from user input (all default to `false` unless noted):
 | `team-dev-front` | Frontend implementation (React, Next.js, CSS) | Execute |
 | `team-dev-back` | Backend implementation (API, DB, services) | Execute |
 | `code-reviewer` | Adversarial review (security, logic, quality) | Examine |
+
+## Agent Spawning Contract (CRITICAL)
+
+Subagents spawned with the `Agent` tool run **in the background by default** — the call returns immediately and the result arrives later as a notification. Every APEX step that needs a subagent's result before continuing **MUST pass `run_in_background: false`**. This applies to step-01 (analyze), step-02/04 (`team-pm` validation), step-05 (reviewers, when not `{teams_mode}`) and step-09 (doc reconciliation). Forgetting it makes the workflow validate an empty diff and review code that does not exist yet.
+
+There is no explicit Team API: `TeamCreate`, `TeamDelete` and per-call permission `mode` no longer exist. The session has a single implicit team; agents are addressed by `name` via `SendMessage`, and no shutdown ritual is required.
+
+## Orchestration (`{teams_mode}`)
+
+When `{teams_mode}` is true, parallel work is driven by the **`Workflow` tool** instead of hand-rolled `Agent` fan-out. The `--teams` flag is itself the explicit user opt-in that the `Workflow` tool requires — never call `Workflow` when `{teams_mode}` is false.
+
+Contract for every workflow this skill launches:
+
+- **No user interaction inside a workflow.** Workflow agents cannot call `AskUserQuestion`. Every confirmation, gate, or choice stays in the main step — before launching the workflow, or after it returns.
+- **Workflows run in the background.** The tool returns a run ID immediately; the results arrive as a task notification. Do NOT advance to the next step before that notification lands.
+- **No git writes inside a workflow.** Agents implement and report; the main step does the `git add` / `commit` / `push` with explicit file paths. Never `git add .` / `-A`, never `git stash` (see [[feedback-git-parallel-agents]]).
+- **No worktree isolation by default.** APEX tasks own disjoint file sets by construction, so `isolation: 'worktree'` is unnecessary overhead. Use it only when two tasks provably touch the same file.
+- **Keep it under 15 agents** unless the user asked for a larger sweep.
+- Pass task data through `args` and force structured returns with `schema` — never ask an agent to emit parseable prose.
 
 ## State Variables
 
@@ -89,7 +108,7 @@ step-00-init → step-01-analyze → step-02-plan → [step-02b-tasks]
   → step-03-execute / step-03-execute-teams
   → step-04-validate → [step-05-examine → step-06-resolve]
   → [step-07-tests → step-08-run-tests]
-  → step-09-finish (reconcile PRD / architecture / UX docs, then shutdown + commit)
+  → step-09-finish (reconcile PRD / architecture / UX docs, then commit)
 ```
 
 ## Entry Point

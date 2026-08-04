@@ -6,11 +6,12 @@ Pure context gathering. Discover WHAT EXISTS — never plan, never decide HOW.
 - ONLY gather information — no planning, no todos, no implementation decisions
 - Assess task complexity (1-10) BEFORE deciding how many agents to launch
 - Economy mode: use direct Glob/Grep/Read instead of agents
+- Every agent below **MUST be spawned with `run_in_background: false`** — step-02 cannot plan without their findings
 
 ## Process
 
 ### Normal Mode
-Launch agents in parallel based on complexity:
+Launch agents in parallel — all in ONE message, each with `run_in_background: false`:
 
 1. **`team-architect`** (Agent, subagent_type: `team-architect`)
    - Explore project structure, tech stack, conventions

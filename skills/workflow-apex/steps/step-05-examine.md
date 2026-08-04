@@ -6,27 +6,87 @@ Independent code review — security, logic, quality.
 - NEVER skip security review
 - NEVER dismiss findings without justification
 - NEVER auto-approve without thorough review
+- Review the DIFF, not the whole codebase: `git diff {base_branch}...HEAD`, or the working tree when there is no branch
 
-## Process
+## Mode Selection
 
-### Normal Mode
-Launch review agents in parallel:
+| Mode | How |
+|------|-----|
+| `{economy_mode}` | Self-review checklist — no agents |
+| `{teams_mode}` | `Workflow` — parallel review dimensions, then adversarial verification of each finding |
+| Default | `Agent` fan-out, all in ONE message, each with **`run_in_background: false`** |
 
-1. **`code-reviewer`** — Security focus (Agent, subagent_type: `code-reviewer`)
-   - Prompt: review for security vulnerabilities, injection, auth issues
-   - Focus: OWASP top 10, input validation, auth/authz
+### Review Dimensions
+1. **Security** — OWASP top 10, injection, input validation, auth/authz, secrets
+2. **Logic** — race conditions, null handling, boundary conditions, error paths
+3. **Clean code** — naming, duplication, readability, existing patterns
+4. **Framework** (conditional, if React/Next.js detected) — SSR/CSR, hooks rules, performance
 
-2. **`code-reviewer`** — Logic focus (Agent, subagent_type: `code-reviewer`)
-   - Prompt: review for logic errors, race conditions, edge cases
-   - Focus: null handling, boundary conditions, error paths
+### Default Mode
+One `code-reviewer` agent per dimension (Agent, subagent_type: `code-reviewer`), spawned in a single message with `run_in_background: false`. Each receives the diff scope and its focus. Findings come back raw — you classify them yourself using the table below.
 
-3. **`code-reviewer`** — Clean code focus (Agent, subagent_type: `code-reviewer`)
-   - Prompt: review for code quality, naming, duplication
-   - Focus: readability, maintainability, patterns
+### Teams Mode — Workflow
 
-4. **`code-reviewer`** — Framework focus (conditional, if React/Next.js detected)
-   - Prompt: review for framework best practices
-   - Focus: SSR/CSR, hooks rules, performance
+The `--teams` flag is the user's explicit opt-in to `Workflow`. Each dimension's findings get verified as soon as that dimension finishes — no barrier.
+
+```js
+export const meta = {
+  name: 'apex-examine',
+  description: 'Review the APEX diff across dimensions and adversarially verify each finding',
+  phases: [
+    { title: 'Review', detail: 'one reviewer per dimension' },
+    { title: 'Verify', detail: 'refute each finding independently' },
+  ],
+}
+
+const FINDINGS = {
+  type: 'object',
+  required: ['findings'],
+  properties: {
+    findings: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['severity', 'file', 'line', 'finding'],
+        properties: {
+          severity: { enum: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] },
+          file: { type: 'string' },
+          line: { type: 'integer' },
+          finding: { type: 'string' },
+          failureScenario: { type: 'string', description: 'concrete inputs/state -> wrong output' },
+        },
+      },
+    },
+  },
+}
+
+const VERDICT = {
+  type: 'object',
+  required: ['refuted', 'reason'],
+  properties: {
+    refuted: { type: 'boolean' },
+    reason: { type: 'string' },
+  },
+}
+
+const results = await pipeline(
+  args.dimensions,
+  d => agent(
+    `Review this diff for ${d.focus}. Scope: ${args.scope}. Report only defects you can anchor to a file and line, each with a concrete failure scenario.`,
+    { label: `review:${d.key}`, phase: 'Review', agentType: 'code-reviewer', schema: FINDINGS },
+  ),
+  review => parallel((review?.findings || []).map(f => () =>
+    agent(
+      `Try to REFUTE this review finding by reading the code at ${f.file}:${f.line}. Claim: ${f.finding}. Scenario: ${f.failureScenario || 'n/a'}. Default to refuted=true if you cannot reproduce the failure.`,
+      { label: `verify:${f.file}:${f.line}`, phase: 'Verify', schema: VERDICT, effort: 'high' },
+    ).then(v => ({ ...f, validity: v?.refuted === false ? 'Real' : 'Noise', reason: v?.reason })),
+  )),
+)
+
+return results.flat().filter(Boolean)
+```
+
+Launch it, then **wait for the completion notification** before classifying — the tool returns a run ID immediately, not the findings.
 
 ### Economy Mode (⚡)
 Self-review checklist — no agents:
@@ -44,6 +104,8 @@ Classify findings:
 | # | Severity | Validity | File:Line | Finding |
 |---|----------|----------|-----------|---------|
 | 1 | CRITICAL/HIGH/MEDIUM/LOW | Real/Noise/Uncertain | path:L42 | Description |
+
+In teams mode, `Validity` comes from the verification stage — a finding a verifier could not refute is `Real`.
 
 ## Completion Condition
 When this step is complete, immediately load and execute `step-06-resolve.md`. Do not stop between this step and the next step.
