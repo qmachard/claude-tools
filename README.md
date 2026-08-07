@@ -64,11 +64,18 @@ falls back to a numbered prompt when the terminal can't do raw mode.
 
 ## Updating
 
-Re-run the installer. It reads `.claude/.claude-tools.json`, removes exactly what the
-previous run wrote, then installs the new selection. Files you put in `.claude/`
-yourself are never touched: if a name collides with something the manifest doesn't
-track — a symlink to another checkout, say — the installer stops and asks before
-overwriting, and refuses outright in non-interactive mode unless you pass `--force`.
+Re-run the installer. Installing is additive: it replaces the agents and skills you
+pick and leaves everything else in place, so a run that only refreshes one skill never
+removes the ones you installed earlier. The manifest at `.claude/.claude-tools.json`
+keeps tracking them all.
+
+Pass `--prune` when you do want a clean sync — anything a previous run installed and
+this one didn't select gets removed.
+
+Files you put in `.claude/` yourself are never touched: if a name collides with
+something the manifest doesn't track — a symlink to another checkout, say — the
+installer stops and asks before overwriting, and refuses outright in non-interactive
+mode unless you pass `--force`.
 
 ## Layout
 

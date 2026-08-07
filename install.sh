@@ -20,6 +20,7 @@ WANT_AGENTS=""
 WANT_SKILLS=""
 INTERACTIVE=1
 FORCE=0
+PRUNE=0
 
 die() { echo "error: $*" >&2; exit 1; }
 info() { echo "→ $*"; }
@@ -33,6 +34,7 @@ Usage: install.sh [options]
   --skills <sel>           all | none | comma-separated names
   --all                    everything, no questions asked
   --ref <ref>              branch or tag to install from (default: main)
+  --prune                  also remove what a previous run installed but this one didn't pick
   --force                  overwrite files this installer doesn't track
   -h, --help               this message
 
@@ -49,6 +51,7 @@ while [ $# -gt 0 ]; do
     --skills) WANT_SKILLS="${2:-}"; INTERACTIVE=0; shift 2 ;;
     --all) WANT_AGENTS="all"; WANT_SKILLS="all"; INTERACTIVE=0; shift ;;
     --ref) REF="${2:-}"; shift 2 ;;
+    --prune) PRUNE=1; shift ;;
     --force) FORCE=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown option: $1 (try --help)" ;;
@@ -228,14 +231,26 @@ if [ -n "$collisions" ] && [ "$FORCE" = 0 ]; then
   fi
 fi
 
-# --- remove the previous install ----------------------------------------------
-if [ -n "$TRACKED" ]; then
-  info "removing the previous install"
-  echo "$TRACKED" | while read -r p; do
+# --- prune ---------------------------------------------------------------------
+# Installing is additive: a run that picks two skills replaces those two and leaves
+# everything else alone. --prune restores the sync behaviour, dropping whatever a
+# previous run installed and this one didn't select.
+if [ "$PRUNE" = 1 ] && [ -n "$TRACKED" ]; then
+  info "pruning entries the current selection doesn't cover"
+  echo "$TRACKED" | while IFS= read -r p; do
     [ -n "$p" ] || continue
     case "$p" in
-      .claude/*|"$HOME"/.claude/*) rm -rf "$p" ;;
+      .claude/*|"$HOME"/.claude/*) ;;
+      *) continue ;;
     esac
+    _keep=0
+    for a in $PICK_AGENTS; do
+      if [ "$p" = "$DEST/agents/$a.md" ]; then _keep=1; fi
+    done
+    for s in $PICK_SKILLS; do
+      if [ "$p" = "$DEST/skills/$s" ]; then _keep=1; fi
+    done
+    [ "$_keep" = 1 ] || rm -rf "$p"
   done
 fi
 
@@ -263,13 +278,21 @@ if echo "$PICK_SKILLS" | grep -q .; then
 fi
 
 # --- manifest -----------------------------------------------------------------
+# Carry over what earlier runs installed and left on disk, so a partial re-run keeps
+# tracking it — untracked entries would otherwise trip the collision guard next time.
+kept=$(echo "$TRACKED" | while IFS= read -r p; do
+  [ -n "$p" ] || continue
+  if [ -e "$p" ] || [ -L "$p" ]; then echo "$p"; fi
+done)
+all_files=$(printf '%s\n%s\n' "$installed" "$kept" | grep . | sort -u || true)
+
 {
   echo "{"
   echo "  \"repo\": \"$REPO\","
   echo "  \"ref\": \"$REF\","
   echo "  \"scope\": \"$SCOPE\","
   echo "  \"files\": ["
-  echo "$installed" | grep . | sed 's/.*/    "&",/' | sed '$ s/,$//'
+  echo "$all_files" | grep . | sed 's/.*/    "&",/' | sed '$ s/,$//'
   echo "  ]"
   echo "}"
 } > "$MANIFEST"
