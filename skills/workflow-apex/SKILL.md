@@ -87,6 +87,8 @@ Contract for every workflow this skill launches:
 {feature_name}        - Kebab-case feature identifier
 {task_id}             - Generated ID: NN-feature-name
 {acceptance_criteria}  - Inferred or explicit AC
+{current_slice}       - Plan slice implemented in this run (if the plan was split into several PRs)
+{deferred_slices}     - Remaining slices, to ship as follow-up PRs
 {output_dir}          - Save output path (if save_mode)
 {branch_name}         - Git branch name (if branch_mode)
 {auto_mode}           - Boolean
