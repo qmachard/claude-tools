@@ -1,12 +1,12 @@
 # Step 04 — Validate
 
-Self-check. Run tests, verify acceptance criteria, audit quality.
+Run the checks the project actually has, then check the acceptance criteria.
 
 ## Rules
 - NEVER claim checks pass when they don't
 - Always run typecheck/lint/tests
-- Always verify each AC explicitly
 - Fix failures before proceeding
+- Report the outcome as a short status list — no commentary around it
 
 ## Process
 
@@ -16,17 +16,10 @@ Self-check. Run tests, verify acceptance criteria, audit quality.
    - Lint: `npm run lint`
    - Existing tests: `npm run test`
 3. **Fix failures** on code YOU changed — report failures on unrelated code
-4. **Self-audit checklist**:
-   - [ ] All planned files were modified/created
-   - [ ] No unplanned files were touched
-   - [ ] Each AC is met (check one by one)
-   - [ ] No TODO/FIXME left behind
-   - [ ] No console.log/debug statements left
-5. **Validate with `team-pm`** (Agent, subagent_type: `team-pm`, **`run_in_background: false`**) — unless economy mode:
-   - Verify acceptance criteria are actually met against the code
-   - Flag any gaps between spec and implementation
+4. **Scan the diff once** for: unplanned files touched, unmet AC, leftover TODO/FIXME or debug statements
+5. **Second opinion with `team-pm`** — **only if `{examine_mode}`** (Agent, subagent_type: `team-pm`, **`run_in_background: false`**), and never in economy mode: checks the acceptance criteria against the code and flags spec/implementation gaps. Without `-x`, step 4 is the validation — do not spawn an agent to redo it.
 6. **Format code** if formatter available
-7. **Present results**
+7. **Present results** — status list only, one line per check
 
 ## Critical
 - If `{teams_mode}`: the execution workflow has already returned — its per-task verdicts are input here, not a substitute for running the real validation suite

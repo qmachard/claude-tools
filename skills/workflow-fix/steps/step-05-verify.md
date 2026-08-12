@@ -5,7 +5,8 @@ Prove the fix works through multi-layer verification. You are a skeptic — assu
 ## Rules
 - NEVER declare success without RUNTIME verification (Layer 3)
 - NEVER trust green tests alone (~20-40% still fail in production)
-- Always run ALL layers in order
+- Run the layers in order; 3b, 5 and 6 are conditional, the rest are mandatory
+- Report each layer as one status line — no narration between them
 
 ## Verification Pyramid
 
@@ -46,8 +47,10 @@ Document:
 
 - **Fails** → return to step-03 or step-04
 
-### Layer 3b — Adversarial Review
-Launch `code-reviewer` (Agent, subagent_type: `code-reviewer`) to review the fix:
+### Layer 3b — Adversarial Review (only if `{review_mode}`)
+Without `-r`, skip this layer entirely — layer 3 already proved the fix at runtime.
+
+With `-r`, launch `code-reviewer` (Agent, subagent_type: `code-reviewer`, **`run_in_background: false`**) to review the fix:
 - Focus: does the fix introduce new bugs, security issues, or regressions?
 - Check: is the fix minimal and focused, or does it have side effects?
 - If findings with severity CRITICAL/HIGH → fix before proceeding
@@ -66,7 +69,7 @@ Most fixes leave the docs untouched — run this **only when the root cause or f
 3. **Draft surgical updates** — spawn the owning agent for each affected doc in parallel (distinct files, no conflict; never `git stash` / `git add .` — see [[feedback-git-parallel-agents]]): `team-architect` → architecture · `team-ux` → UX (UI fixes) · `team-pm` → PRD. Each produces a **minimal patch** (only what changed; preserve voice/structure/frontmatter — no rewrites).
 4. **Confirm before persisting** (garde-fou — NEVER silent doc changes): present the proposed changes and **MUST use `AskUserQuestion` regardless of `{auto_mode}`** — "Apply" / "Skip". On Apply, write the edits (and stage the doc files if the fix is being committed).
 
-### Layer 5 — Commit & Push (worktree mode only)
+### Layer 6 — Commit & Push (worktree mode only)
 If `{worktree_mode}` and all previous layers passed:
 - Stage only the files in `{files_modified}` (never `git add .` / `-A`)
 - Commit with gitmoji format: `git commit -m "🐛 <short description of the fix>"`

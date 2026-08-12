@@ -16,6 +16,19 @@ The output blocks printed in this file and in `steps/*.md` are English templates
 
 Everything else stays in English: code, comments, identifiers, file and branch names, commit messages, PR titles and descriptions, generated documents, and agent-to-agent prompts.
 
+## Concision (CRITICAL)
+
+Default to the shortest output that does the job. Length is not proof of effort.
+
+- **Answers** — what changed, in one or two lines. Detail only when the user asks for it.
+- **Scope** — do exactly what was asked, nothing adjacent (see Constraints below).
+- **Code comments** — only for a non-obvious *why*. Never restate the line below.
+- **Documentation** — patch the lines that changed. No new doc file, ever.
+- **Commits & PRs** — one-line subject; a body only when the change genuinely needs one.
+- **Step reports** — the output blocks in `steps/*.md` are already the short form. Render them as-is, without surrounding prose.
+
+No review pass here: OneShot ships small, verified changes. When a change warrants an adversarial review, run `/apex -x` instead.
+
 ## Context
 
 - Git state: !`git status`
