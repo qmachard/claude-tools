@@ -5,8 +5,7 @@
 - `pr_mode` implies `branch_mode`
 - `worktree_mode` implies `branch_mode`
 - `teams_mode` implies `tasks_mode`
-- All flags default to `false` except `examine_mode` which defaults to `true`
-- `--no-examine` disables `examine_mode`
+- All flags default to `false` — including `examine_mode`, which only turns on with `-x` / `--examine`
 
 ## Process
 

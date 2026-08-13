@@ -1,6 +1,6 @@
 ---
 name: apex
-description: Systematic implementation using APEX methodology (Analyze-Plan-Execute-eXamine) with team agents, self-validation, and adversarial review
+description: Systematic implementation using APEX methodology (Analyze-Plan-Execute-eXamine) with team agents and an opt-in adversarial review pass
 ---
 
 # APEX Workflow
@@ -25,6 +25,22 @@ The output blocks printed in this file and in `steps/*.md` are English templates
 
 Everything else stays in English: code, comments, identifiers, file and branch names, commit messages, PR titles and descriptions, saved output files (`templates/*.md`), and agent-to-agent prompts. Team agents are instructed in English; their findings are reported back to the user in French.
 
+## Concision (CRITICAL)
+
+Default to the shortest output that does the job. Length is not proof of effort.
+
+- **Answers** — lead with the result. Summarize; go into detail only when the user asks for it.
+- **Scope** — do exactly what was asked. No adjacent refactor, no unrequested file, no "while I'm here" extra.
+- **Code comments** — only for a non-obvious *why*. Never restate the line below.
+- **Documentation** — patch the lines that changed. No new doc file unless asked, no rewrite of sections that still hold.
+- **Commits & PRs** — one-line subject; a body only when the change genuinely needs one.
+- **Step reports** — the output blocks in `steps/*.md` are already the short form. Render them as-is, without surrounding prose.
+- **Agent prompts** — repeat this rule to every agent you spawn, and ask for the finding/result, not a write-up of how it got there.
+
+## Review (`{examine_mode}`)
+
+Re-reading your own work is **off by default** — write it right the first time. The `-x` flag is the user's explicit request for a second pass; without it, steps 05-06 never run and no `code-reviewer` is spawned.
+
 ## Context
 
 - Git state: !`git status`
@@ -38,7 +54,7 @@ Parse from user input (all default to `false` unless noted):
 | Flag | Trigger | Description |
 |------|---------|-------------|
 | `auto_mode` | `-a`, `--auto` | Minimal confirmations, auto-approve steps |
-| `examine_mode` | `--no-examine` to disable | Adversarial code review (step 05) **(default: ON)** |
+| `examine_mode` | `-x`, `--examine` | Adversarial code review + resolve (steps 05-06) |
 | `save_mode` | `-s`, `--save` | Save progress to output files |
 | `test_mode` | `-t`, `--test` | Generate and run tests (steps 07-08) |
 | `economy_mode` | `-e`, `--economy` | No subagents, direct tools only (~70% token savings) |
@@ -59,7 +75,7 @@ Parse from user input (all default to `false` unless noted):
 | `team-dev` | Implements stories/tasks with TDD discipline | Execute |
 | `team-dev-front` | Frontend implementation (React, Next.js, CSS) | Execute |
 | `team-dev-back` | Backend implementation (API, DB, services) | Execute |
-| `code-reviewer` | Adversarial review (security, logic, quality) | Examine |
+| `code-reviewer` | Adversarial review (security, logic, quality) — only with `-x` | Examine |
 
 ## Agent Spawning Contract (CRITICAL)
 

@@ -2,11 +2,13 @@
 
 Independent code review — security, logic, quality.
 
+**Reached only when `{examine_mode}` is true** (`-x` / `--examine`). The flag is the user asking for a second pass; nothing here runs by default.
+
 ## Rules
-- NEVER skip security review
+- NEVER skip the security dimension once this step runs
 - NEVER dismiss findings without justification
-- NEVER auto-approve without thorough review
 - Review the DIFF, not the whole codebase: `git diff {base_branch}...HEAD`, or the working tree when there is no branch
+- Report findings in the table below — one row each, no essay per finding
 
 ## Mode Selection
 

@@ -6,7 +6,7 @@
 
 ## Process
 
-1. **Parse input**: Extract `{auto_mode}` (`-a`/`--auto`) and `{worktree_mode}` (`-w`/`--worktree`) flags
+1. **Parse input**: Extract `{auto_mode}` (`-a`/`--auto`), `{review_mode}` (`-r`/`--review`) and `{worktree_mode}` (`-w`/`--worktree`) flags — all default to `false`
 2. **Extract error context**: Everything else becomes `{error_context}`
 3. **Validate**: If `{error_context}` is empty, set to "User will provide error details during analysis"
 4. **Initialize state**: Set all state variables to initial values
@@ -19,7 +19,7 @@
 ```
 🔧 FIX initialized
 Error: {error_context}
-Mode: {auto_mode ? "auto" : "interactive"}{worktree_mode ? " · worktree" : ""}
+Mode: {auto_mode ? "auto" : "interactive"}{review_mode ? " · review" : ""}{worktree_mode ? " · worktree" : ""}
 ```
 
 ## Completion Condition

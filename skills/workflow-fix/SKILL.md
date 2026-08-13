@@ -24,6 +24,22 @@ The output blocks printed in this file and in `steps/*.md` are English templates
 
 Everything else stays in English: code, comments, identifiers, debug logs, file and branch names, commit messages, PR titles and descriptions, generated documents, and agent-to-agent prompts.
 
+## Concision (CRITICAL)
+
+Default to the shortest output that does the job. Length is not proof of effort.
+
+- **Answers** — root cause, then fix, in a couple of lines. The full investigation trail only if the user asks for it.
+- **Scope** — fix the reported bug, nothing else. Adjacent problems get reported, not fixed.
+- **Code comments** — only for a non-obvious *why*. Never restate the line below.
+- **Documentation** — patch the lines that changed. No new doc file unless asked.
+- **Commits & PRs** — one-line subject; a body only when the fix genuinely needs one.
+- **Step reports** — the output blocks in `steps/*.md` are already the short form. Render them as-is, without surrounding prose.
+- **Agent prompts** — repeat this rule to every agent you spawn, and ask for the finding/result, not a write-up of how it got there.
+
+## Review (`{review_mode}`)
+
+Re-reading your own fix is **off by default** — layer 3 (runtime execution) is the proof, not a second read. The `-r` flag is the user's explicit request for an adversarial pass; without it, no `code-reviewer` is spawned.
+
 ## Context
 
 - Git state: !`git status`
@@ -34,6 +50,7 @@ Everything else stays in English: code, comments, identifiers, debug logs, file 
 ```
 /fix [error description or context]
 /fix -a [error]          # Auto mode — minimal confirmations
+/fix -r [error]          # Review mode — adversarial review of the fix
 /fix -w [error]          # Worktree mode — commit + push after fix for local review
 ```
 
@@ -42,6 +59,7 @@ Everything else stays in English: code, comments, identifiers, debug logs, file 
 | Flag | Trigger | Description |
 |------|---------|-------------|
 | `auto_mode` | `-a`, `--auto` | Auto-select recommended solution, minimal prompts |
+| `review_mode` | `-r`, `--review` | Adversarial review of the fix by `code-reviewer` (verify, layer 3b) |
 | `worktree_mode` | `-w`, `--worktree` | Require execution inside a git worktree; commit + push the fix so the user can review locally |
 
 ## Core Principle
@@ -66,13 +84,14 @@ The Verification Pyramid:
 | `team-dev-back` | Implements backend fixes (API, DB, services) | Fix |
 | `team-pm` | Reconciles PRD when the fix invalidates a documented requirement/AC | Verify |
 | `team-ux` | Reconciles UX docs when the fix changes a documented user flow/behavior (UI fixes) | Verify |
-| `code-reviewer` | Adversarial review of the fix (security, logic, regression) | Verify |
+| `code-reviewer` | Adversarial review of the fix (security, logic, regression) — only with `-r` | Verify |
 
 ## State Variables
 
 ```
 {error_context}       - User's error description
 {auto_mode}           - Boolean
+{review_mode}         - Boolean
 {worktree_mode}       - Boolean
 {branch_name}         - Current branch (captured in worktree mode)
 {error_analysis}      - Root cause analysis results

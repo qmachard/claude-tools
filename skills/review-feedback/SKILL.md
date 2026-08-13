@@ -25,6 +25,16 @@ The output blocks printed in this file are English templates — render them in 
 
 Everything else stays in English: code, comments, identifiers, file and branch names, and commit messages.
 
+## Concision (CRITICAL)
+
+Default to the shortest output that does the job. Length is not proof of effort.
+
+- **Answers** — the Phase 3 summary is one line per comment. No restating the reviewer's comment in full, no preamble.
+- **Scope** — apply the requested corrections, nothing adjacent. A comment is not an invitation to refactor around it.
+- **Code comments** — explain a correction inline only when the *why* is non-obvious; otherwise the commit message carries it.
+- **Documentation** — patch the lines that changed. No new doc file unless a reviewer asked for one.
+- **Commits** — one-line subject; a body only when several corrections need distinguishing.
+
 ## Context
 
 - Current branch: !`git branch --show-current`
@@ -139,7 +149,7 @@ Apply the corrections one by one:
 - **NO GUESSING**: when a change is ambiguous, ask instead of picking an interpretation
 - **TEST-DRIVEN**: run the tests after applying corrections, whenever the project has them
 - **REVERSIBLE**: every change lands in git, so it stays easy to undo
-- **DOCUMENTED CHANGES**: each correction is explained — context, rationale, link back to the original comment
+- **DOCUMENTED CHANGES**: the commit message says which comments were addressed — one line each, no essay
 - **NEVER PUSH**: commit only; pushing is the user's call
 
 ## Example
