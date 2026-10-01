@@ -1,5 +1,6 @@
 ---
 name: fix
+argument-hint: "[-a] [-r] [-w] [-pr] <error description>"
 description: Systematic bug fixing workflow — analyze, research solutions, implement fix, verify with runtime execution. Emphasizes reproducing before fixing and multi-layer verification.
 ---
 
@@ -15,6 +16,7 @@ When `{auto_mode}` is **false**, every confirmation, clarification, or choice po
 - This rule applies to every step instruction containing: "ask user", "ask the user", "present and ask", "present (unless `{auto_mode}`)", "wait for confirmation", "wait for user confirmation", "clarify ambiguities", "confirm with user", "choose between options", validation gates, branch/PR/commit/push confirmations, destructive operations, edit/overwrite confirmations.
 - In `{auto_mode}` (when true): skip the question and apply the documented default — do not call `AskUserQuestion`.
 - Garde-fous marked "NEVER" (push, overwrite, auto-commit, silent doc changes) MUST use `AskUserQuestion` regardless of `{auto_mode}` value.
+- **Exception — `{pr_mode}`**: the `-pr` flag is itself an explicit authorization to commit, push and open a PR. When `{pr_mode}` is true, do NOT ask before committing, pushing or creating the PR (the branch is already guaranteed non-`main`/`master`, verified at init). The other garde-fous (overwrite, silent doc changes) still apply.
 
 ## Output Language (CRITICAL)
 
@@ -22,7 +24,9 @@ Everything the user reads is written in **French**: step summaries, analysis and
 
 The output blocks printed in this file and in `steps/*.md` are English templates — render them in French, keeping their structure, emoji, and variable names.
 
-Everything else stays in English: code, comments, identifiers, debug logs, file and branch names, commit messages, PR titles and descriptions, generated documents, and agent-to-agent prompts.
+Everything else stays in English: code, comments, identifiers, debug logs, file and branch names, commit messages, generated documents, and agent-to-agent prompts.
+
+**Exception — pull requests**: PR titles and bodies are written in **French, in plain language** for a developer who doesn't know this part of the codebase. Follow `references/pr-description.md` (title format, body template, writing rules).
 
 ## Concision (CRITICAL)
 
@@ -32,7 +36,8 @@ Default to the shortest output that does the job. Length is not proof of effort.
 - **Scope** — fix the reported bug, nothing else. Adjacent problems get reported, not fixed.
 - **Code comments** — only for a non-obvious *why*. Never restate the line below.
 - **Documentation** — patch the lines that changed. No new doc file unless asked.
-- **Commits & PRs** — one-line subject; a body only when the fix genuinely needs one.
+- **Commits** — one-line subject; a body only when the change genuinely needs one.
+- **PRs** — the short, plain-language French template from `references/pr-description.md`; omit sections with nothing to say.
 - **Step reports** — the output blocks in `steps/*.md` are already the short form. Render them as-is, without surrounding prose.
 - **Agent prompts** — repeat this rule to every agent you spawn, and ask for the finding/result, not a write-up of how it got there.
 
@@ -52,6 +57,7 @@ Re-reading your own fix is **off by default** — layer 3 (runtime execution) is
 /fix -a [error]          # Auto mode — minimal confirmations
 /fix -r [error]          # Review mode — adversarial review of the fix
 /fix -w [error]          # Worktree mode — commit + push after fix for local review
+/fix -pr [error]         # PR mode — fix branch, commit, push and open a PR
 ```
 
 ## Flags
@@ -61,6 +67,7 @@ Re-reading your own fix is **off by default** — layer 3 (runtime execution) is
 | `auto_mode` | `-a`, `--auto` | Auto-select recommended solution, minimal prompts |
 | `review_mode` | `-r`, `--review` | Adversarial review of the fix by `code-reviewer` (verify, layer 3b) |
 | `worktree_mode` | `-w`, `--worktree` | Require execution inside a git worktree; commit + push the fix so the user can review locally |
+| `pr_mode` | `-pr`, `--pull-request` | Work on a fix branch (created from `main`/`master` if needed); commit, push and open a PR once verified |
 
 ## Core Principle
 
@@ -93,7 +100,9 @@ The Verification Pyramid:
 {auto_mode}           - Boolean
 {review_mode}         - Boolean
 {worktree_mode}       - Boolean
-{branch_name}         - Current branch (captured in worktree mode)
+{pr_mode}             - Boolean
+{branch_name}         - Current branch (captured in worktree or PR mode)
+{pr_url}              - URL of the created PR (PR mode)
 {error_analysis}      - Root cause analysis results
 {debug_logs}          - Tracked debug logs (for cleanup)
 {solutions}           - Researched solutions list

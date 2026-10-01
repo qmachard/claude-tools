@@ -5,7 +5,7 @@ Prove the fix works through multi-layer verification. You are a skeptic — assu
 ## Rules
 - NEVER declare success without RUNTIME verification (Layer 3)
 - NEVER trust green tests alone (~20-40% still fail in production)
-- Run the layers in order; 3b, 5 and 6 are conditional, the rest are mandatory
+- Run the layers in order; 3b, 5, 6 and 7 are conditional, the rest are mandatory
 - Report each layer as one status line — no narration between them
 
 ## Verification Pyramid
@@ -69,12 +69,19 @@ Most fixes leave the docs untouched — run this **only when the root cause or f
 3. **Draft surgical updates** — spawn the owning agent for each affected doc in parallel (distinct files, no conflict; never `git stash` / `git add .` — see [[feedback-git-parallel-agents]]): `team-architect` → architecture · `team-ux` → UX (UI fixes) · `team-pm` → PRD. Each produces a **minimal patch** (only what changed; preserve voice/structure/frontmatter — no rewrites).
 4. **Confirm before persisting** (garde-fou — NEVER silent doc changes): present the proposed changes and **MUST use `AskUserQuestion` regardless of `{auto_mode}`** — "Apply" / "Skip". On Apply, write the edits (and stage the doc files if the fix is being committed).
 
-### Layer 6 — Commit & Push (worktree mode only)
-If `{worktree_mode}` and all previous layers passed:
-- Stage only the files in `{files_modified}` (never `git add .` / `-A`)
+### Layer 6 — Commit & Push (worktree or PR mode only)
+If (`{worktree_mode}` or `{pr_mode}`) and all previous layers passed:
+- Stage only the files in `{files_modified}` (plus approved doc files from layer 5) — never `git add .` / `-A`
 - Commit with gitmoji format: `git commit -m "🐛 <short description of the fix>"`
-- Push so the user can review locally: `git push -u origin {branch_name}` (first push) then `git push` for follow-ups
-- No confirmation needed — the user opted in via `-w`
+- Push: `git push -u origin {branch_name}` (first push) then `git push` for follow-ups
+- No confirmation needed — the user opted in via `-w` / `-pr`
+
+### Layer 7 — Open the PR (PR mode only)
+If `{pr_mode}` and layer 6 pushed:
+- Skip creation if a PR is already open for `{branch_name}` (`gh pr view --json url`) — reuse its URL
+- Otherwise write title and body **in French, in plain language**, following `../references/pr-description.md` (**bug fix** template: Le bug · La cause · Le correctif · Comment vérifier). Feed it from `{error_analysis}`, `{selected_solution}` and the layer 3 runtime check.
+- `gh pr create` with a quoted heredoc body — no confirmation (`-pr` pre-authorizes it)
+- Store the URL in `{pr_url}`
 
 ## Output
 
@@ -93,6 +100,7 @@ Files modified:
 
 Root cause: [summary]
 Fix: [summary]
+[PR: {pr_url} — if pr_mode]
 ```
 
 ## Completion Condition
