@@ -96,17 +96,22 @@ git push -u origin {branch_name}   # first push sets upstream
 
 The `-pr` flag is an explicit opt-in — push and create the PR directly, NO confirmation. The branch is already guaranteed non-`main`/`master` (verified at init step-00, section 3).
 
+Write the title and body **in French, in plain language**, following `../references/pr-description.md` (feature/change template).
+
 ```bash
 # If worktree_mode pushed already, this is a no-op or sets upstream once
 git push -u origin {branch_name}
-gh pr create --title "<short title>" --body "$(cat <<'EOF'
-## Summary
-- <what was done>
+gh pr create --title "<gitmoji> <titre en français>" --body "$(cat <<'BODY'
+## Pourquoi
+<le besoin, en 1-3 phrases>
 
-## Test plan
-- [ ] Lint passes
-- [ ] Typecheck passes
-EOF
+## Ce qui change
+- <changement, formulé simplement>
+
+## Comment vérifier
+- [ ] <étape concrète>
+- [ ] Lint et typecheck passent
+BODY
 )"
 ```
 

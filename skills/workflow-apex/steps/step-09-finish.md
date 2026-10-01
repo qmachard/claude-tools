@@ -48,9 +48,10 @@ Implementation always drifts from the plan. Before wrapping up, propagate the **
      - `git push -u origin {branch_name}`
 
 3. **Create PR** (if `{pr_mode}`):
-   - Title: `✨ {task_description}` — when the plan was split at step-02, scope the title to `{current_slice}` and suffix it with ` (1/N)`
-   - Body: summary of changes, files modified, testing done. If `{deferred_slices}` is non-empty, add a `## Follow-up PRs` section listing them in order so the reviewer knows what is intentionally out of scope.
-   - Use `gh pr create`
+   - Write title and body **in French, in plain language**, following `../references/pr-description.md` (feature/change template)
+   - Title: `<gitmoji> <phrase en français>` describing `{task_description}` — when the plan was split at step-02, scope the title to `{current_slice}` and suffix it with ` (1/N)`
+   - Body: the template's sections, fed from the plan, execution notes and tests run. If `{deferred_slices}` is non-empty, add a `## PR suivantes` section listing them in order so the reviewer knows what is intentionally out of scope.
+   - Use `gh pr create` with a quoted heredoc body
 
 4. **Save final output** (if `{save_mode}`)
 

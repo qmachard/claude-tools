@@ -14,7 +14,9 @@ Everything the user reads is written in **French**: step summaries, progress lin
 
 The output blocks printed in this file and in `steps/*.md` are English templates — render them in French, keeping their structure, emoji, and variable names.
 
-Everything else stays in English: code, comments, identifiers, file and branch names, commit messages, PR titles and descriptions, generated documents, and agent-to-agent prompts.
+Everything else stays in English: code, comments, identifiers, file and branch names, commit messages, generated documents, and agent-to-agent prompts.
+
+**Exception — pull requests**: PR titles and bodies are written in **French, in plain language** for a developer who doesn't know this part of the codebase. Follow `references/pr-description.md` (title format, body template, writing rules).
 
 ## Concision (CRITICAL)
 
@@ -24,7 +26,8 @@ Default to the shortest output that does the job. Length is not proof of effort.
 - **Scope** — do exactly what was asked, nothing adjacent (see Constraints below).
 - **Code comments** — only for a non-obvious *why*. Never restate the line below.
 - **Documentation** — patch the lines that changed. No new doc file, ever.
-- **Commits & PRs** — one-line subject; a body only when the change genuinely needs one.
+- **Commits** — one-line subject; a body only when the change genuinely needs one.
+- **PRs** — the short, plain-language French template from `references/pr-description.md`; omit sections with nothing to say.
 - **Step reports** — the output blocks in `steps/*.md` are already the short form. Render them as-is, without surrounding prose.
 
 No review pass here: OneShot ships small, verified changes. When a change warrants an adversarial review, run `/apex -x` instead.

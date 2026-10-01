@@ -42,6 +42,17 @@ for d in skills/*/; do
   fi
 done
 
+echo "→ checking shared references"
+# Skills install independently, so shared references are copied into each one.
+ref=""
+for f in skills/*/references/pr-description.md; do
+  [ -e "$f" ] || continue
+  if [ -z "$ref" ]; then ref="$f"; echo "  ok   $f"
+  elif cmp -s "$ref" "$f"; then echo "  ok   $f"
+  else echo "  FAIL $f differs from $ref"; status=1
+  fi
+done
+
 echo "→ checking shell syntax"
 for f in install.sh lib/tui.sh; do
   if sh -n "$f" 2>/dev/null; then echo "  ok   $f"; else echo "  FAIL $f"; status=1; fi
