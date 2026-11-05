@@ -30,7 +30,7 @@ A finding needs a file, a line and a concrete failure scenario; otherwise it is 
 
 ## 2. Resolve
 
-No Real finding → report and stop. Otherwise ask: fix all Real · walk through each · critical only · skip (`--auto` takes critical only). Never auto-fix a Noise or Uncertain finding. Fix the chosen ones, then run `verify-runtime` again.
+No Real finding → report and stop. Otherwise ask: fix all Real · walk through each · critical only · skip (`--auto` takes critical only). Never auto-fix a Noise or Uncertain finding. Fix the chosen ones, then run `verify` again.
 
 ## Output
 

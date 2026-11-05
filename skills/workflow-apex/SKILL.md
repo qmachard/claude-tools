@@ -1,7 +1,7 @@
 ---
-# claude-tools: requires=plan-change,verify-runtime,adversarial-review,reconcile-docs,ship
+# claude-tools: requires=plan-change,verify,adversarial-review,reconcile-docs,ship
 name: apex
-description: Systematic implementation of a feature or multi-file change — plan, execute, verify, then optional tests, adversarial review, doc reconciliation and PR. Orchestrates the plan-change, verify-runtime, adversarial-review, reconcile-docs and ship skills.
+description: Systematic implementation of a feature or multi-file change — plan, execute, verify, then optional tests, adversarial review, doc reconciliation and PR. Orchestrates the plan-change, verify, adversarial-review, reconcile-docs and ship skills.
 argument-hint: "[-a] [-x] [-t] [-e] [-b] [-p] [-w] [--teams] <task description>"
 ---
 
@@ -27,7 +27,7 @@ Short flags, or the same intent in plain words ("avec review", "ouvre une PR"):
 1. **Setup** — `-w`: if `git rev-parse --git-dir` equals `git rev-parse --git-common-dir`, stop: `-w` needs a worktree (`git worktree add ../<name> <branch>`). `-b`: on `main`/`master`, create `feat/<kebab-name>` (confirm the name unless `-a`).
 2. **Plan** — `plan-change` (`--auto` with `-a`, `--economy` with `-e`). Keep its tasks, levels and deferred slices.
 3. **Execute** — the tasks in order, nothing outside the plan. Delegate a large task to its agent unless `-e`; with `--teams` and 3+ tasks, follow `references/execute-teams.md`. With `-b`, commit each logical unit (explicit paths, gitmoji); with `-w`, push right after.
-4. **Verify** — `verify-runtime`, then one pass over the diff for unplanned files, unmet criteria, leftover TODO or debug output. With `-x` (not `-e`), `team-pm` checks the criteria against the code.
+4. **Verify** — `verify`, then one pass over the diff for unplanned files, unmet criteria, leftover TODO or debug output. With `-x` (not `-e`), `team-pm` checks the criteria against the code.
 5. **Tests** (`-t`) — copy the conventions of 1-3 neighboring tests, confirm the test plan unless `-a`, write the tests, then run them in a fix loop: 3 attempts per failing test, 10 overall, then ask. An infra error is reported, not looped on.
 6. **Review** (`-x`) — `adversarial-review`, with `--auto` / `--economy` / `--teams` passed through.
 7. **Docs** — `reconcile-docs`, before the final commit.
