@@ -1,5 +1,5 @@
 ---
-# claude-tools: requires=ship,verify-runtime
+# claude-tools: requires=verify-runtime,reconcile-docs,ship
 name: oneshot
 description: Fast feature implementation for small tasks — Explore, Code, Validate. Use instead of apex for focused, single-scope changes.
 argument-hint: "[-b] [-pr] [-w] <task description>"
@@ -15,7 +15,7 @@ The shared rules in `.claude/rules/` apply — `language.md`, `concision.md`, `i
 
 - **Answers** — what changed, in one or two lines.
 - **Documentation** — patch the lines that changed. No new doc file, ever.
-- **Atomic skills** — validation runs through `verify-runtime`, commit/push/PR through `ship`.
+- **Atomic skills** — validation runs through `verify-runtime`, doc reconciliation through `reconcile-docs`, commit/push/PR through `ship`.
 
 No review pass here: OneShot ships small, verified changes. When a change warrants an adversarial review, run `/apex -x` instead.
 
@@ -70,10 +70,10 @@ step-00-init → step-01-code → step-02-validate
 ## Constraints
 
 - ONE task only — no tangential improvements
-- NO new documentation files — but if the change materially affects EXISTING project docs (`docs/prd.md`, `docs/architecture.md`, `docs/ux*.md`), reconcile them at validate (step-02, section 2b)
+- NO new documentation files — but if the change materially affects EXISTING project docs (`docs/prd.md`, `docs/architecture.md`, `docs/ux*.md`), reconcile them through `reconcile-docs` at validate (step-02)
 - NO refactoring outside immediate scope
 - NO "while I'm here" additions
-- Direct tools only — no subagents, EXCEPT the doc reconciliation at step-02 which may use `team-pm` / `team-architect` / `team-ux` for the affected doc(s)
+- Direct tools only — no subagents, EXCEPT the agents `reconcile-docs` uses for the affected doc(s)
 - If stuck > 2 attempts: report blocker and stop
 
 ## Entry Point
