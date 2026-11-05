@@ -1,4 +1,5 @@
 ---
+# claude-tools: requires=ship,verify-runtime
 name: fix
 argument-hint: "[-a] [-r] [-w] [-pr] <error description>"
 description: Systematic bug fixing workflow — analyze, research solutions, implement fix, verify with runtime execution. Emphasizes reproducing before fixing and multi-layer verification.
@@ -16,7 +17,7 @@ The shared rules in `.claude/rules/` apply — `language.md`, `concision.md`, `i
 - **PR mode** — `-pr` is itself the explicit authorization to commit, push and open a PR: when `{pr_mode}` is true, do it without asking (the branch is guaranteed non-`main`/`master` at init). The other NEVER guardrails (overwrite, silent doc changes) still ask.
 - **Answers** — root cause, then fix, in a couple of lines. The investigation trail only if asked.
 - **Scope** — fix the reported bug only; adjacent problems get reported.
-- **PRs** — title and body follow `references/pr-description.md` (bug fix template).
+- **Atomic skills** — verification runs through `verify-runtime`, commit/push/PR through `ship`.
 
 ## Review (`{review_mode}`)
 
@@ -50,11 +51,7 @@ Re-reading your own fix is **off by default** — layer 3 (runtime execution) is
 
 > Tests passing ≠ fix working. Always execute the actual code path.
 
-The Verification Pyramid:
-1. **Static analysis** — syntax, imports, types
-2. **Automated checks** — build, lint, tests
-3. **Runtime execution** (CRITICAL) — actual behavior, real execution
-4. **User confirmation** — manual review
+The Verification Pyramid lives in the `verify-runtime` skill (static → automated → runtime), then the user confirms.
 
 ~20-40% of fixes that pass tests still fail at runtime. NEVER skip layer 3.
 

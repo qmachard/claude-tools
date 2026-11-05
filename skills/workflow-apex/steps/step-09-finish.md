@@ -3,8 +3,7 @@
 Wrap up workflow: reconcile docs, push, create PR.
 
 ## Rules
-- NEVER push without user confirmation (unless `{auto_mode}` or `{pr_mode}`) — **MUST use `AskUserQuestion`**
-- When `{pr_mode}`: the `-p`/`--pr` flag pre-authorizes push + PR. Push and create the PR directly — no confirmation. The branch is already guaranteed non-`main`/`master` (verified at init step-00b), so no extra check is needed.
+- Push and PR go through the `ship` skill, which asks before pushing unless `--authorized` (`{auto_mode}` or `{pr_mode}`)
 - NEVER create PR with uncommitted changes
 - Reconcile the project docs BEFORE the final commit — see the section below
 
@@ -40,18 +39,11 @@ Implementation always drifts from the plan. Before wrapping up, propagate the **
    - Check commits ahead of remote
    - No team teardown is required: there is no explicit Team API, and idle agents cost nothing
 
-2. **Push** (if `{branch_mode}`):
-   - If `{worktree_mode}`: commits were already pushed after each modification — only push if `git status` shows commits ahead of remote. No confirmation needed.
-   - Else:
-     - Show commits to push
-     - Ask confirmation (unless `{auto_mode}` or `{pr_mode}`) — **MUST use `AskUserQuestion`**
-     - `git push -u origin {branch_name}`
-
-3. **Create PR** (if `{pr_mode}`):
-   - Write title and body **in French, in plain language**, following `../references/pr-description.md` (feature/change template)
-   - Title: `<gitmoji> <phrase en français>` describing `{task_description}` — when the plan was split at step-02, scope the title to `{current_slice}` and suffix it with ` (1/N)`
-   - Body: the template's sections, fed from the plan, execution notes and tests run. If `{deferred_slices}` is non-empty, add a `## PR suivantes` section listing them in order so the reviewer knows what is intentionally out of scope.
-   - Use `gh pr create` with a quoted heredoc body
+2. **Ship** (if `{branch_mode}`) — invoke the `ship` skill (Skill tool):
+   - Level: `pr` if `{pr_mode}`, else `push`. If `{worktree_mode}` already pushed everything and not `{pr_mode}`, skip.
+   - `--kind feature`; `--authorized` if `{auto_mode}` or `{pr_mode}` (otherwise `ship` asks before pushing)
+   - When the plan was split at step-02: `--slice 1/N`, scoped to `{current_slice}`, with `{deferred_slices}` as the remaining slices
+   - Its input: the plan, execution notes and tests run. Store the URL in `{pr_url}`
 
 4. **Save final output** (if `{save_mode}`)
 

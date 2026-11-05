@@ -210,6 +210,28 @@ esac
 
 echo "$PICK_AGENTS$PICK_SKILLS$PICK_RULES$PICK_HOOKS" | grep -q . || die "nothing selected"
 
+# --- skill dependencies -------------------------------------------------------
+# Workflows invoke atomic skills; a `# claude-tools: requires=a,b` line in a skill's
+# frontmatter pulls those in, transitively, so a workflow never lands without them.
+skill_requires() {
+  sed -n 's/^# claude-tools:.*requires=\([^ ]*\).*/\1/p' "$SRC/skills/$1/SKILL.md" | tr ',' ' '
+}
+_added=""
+_changed=1
+while [ "$_changed" = 1 ]; do
+  _changed=0
+  for s in $PICK_SKILLS; do
+    for r in $(skill_requires "$s"); do
+      echo "$PICK_SKILLS" | grep -qx "$r" && continue
+      [ -f "$SRC/skills/$r/SKILL.md" ] || die "skill $s requires $r, which isn't in $REPO@$REF"
+      PICK_SKILLS=$(printf '%s\n%s' "$PICK_SKILLS" "$r")
+      _added="$_added $r"
+      _changed=1
+    done
+  done
+done
+[ -z "$_added" ] || info "adding required skill(s):$_added"
+
 # --- collisions ---------------------------------------------------------------
 # Never clobber something this installer didn't put there. In a global install those
 # are often symlinks into another checkout, and replacing them silently loses work.

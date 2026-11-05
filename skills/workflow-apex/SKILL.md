@@ -1,4 +1,5 @@
 ---
+# claude-tools: requires=ship,verify-runtime
 name: apex
 description: Systematic implementation using APEX methodology (Analyze-Plan-Execute-eXamine) with team agents and an opt-in adversarial review pass
 ---
@@ -13,7 +14,7 @@ The shared rules in `.claude/rules/` apply — `language.md`, `concision.md`, `i
 
 - **Auto mode** — when `{auto_mode}` is true, skip confirmations and apply the documented default.
 - **PR mode** — `-p`/`--pr` is itself the explicit authorization to push and open a PR: when `{pr_mode}` is true, push and create it without asking (the branch is guaranteed non-`main`/`master` at step-00b). The other NEVER guardrails (overwrite, auto-commit of unrelated changes, silent doc changes) still ask.
-- **PRs** — title and body follow `references/pr-description.md` (feature/change template).
+- **Atomic skills** — validation runs through `verify-runtime`, push/PR through `ship`.
 - **Saved output** — `templates/*.md` files stay in English.
 
 ## Review (`{examine_mode}`)

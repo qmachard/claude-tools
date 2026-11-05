@@ -1,8 +1,6 @@
 # PR Description — French, plain-language
 
-Every PR opened by a workflow (`/apex`, `/oneshot`, `/fix`) has its **title and body written in French**, for a developer who does not know this part of the codebase. The reviewer must understand *why* and *what* in under two minutes, without opening the diff.
-
-> This file is duplicated in each workflow skill (skills install independently). `scripts/validate.sh` fails if the copies drift — edit them together.
+Every PR opened through `ship` has its **title and body written in French**, for a developer who does not know this part of the codebase. The reviewer must understand *why* and *what* in under two minutes, without opening the diff.
 
 ## Writing rules
 
@@ -21,7 +19,7 @@ Every PR opened by a workflow (`/apex`, `/oneshot`, `/fix`) has its **title and 
 - ✅ `✨ Ajouter la validation de l'e-mail à l'inscription`
 - ❌ `🐛 Fix handleSubmit in SignupForm.tsx`
 
-## Body — feature / change (`/apex`, `/oneshot`)
+## Body — feature / change (`--kind feature`)
 
 ```markdown
 ## Pourquoi
@@ -42,7 +40,7 @@ Every PR opened by a workflow (`/apex`, `/oneshot`, `/fix`) has its **title and 
 <Risques, choix discutables, limites connues, ce qui est volontairement hors scope. Omettre si rien.>
 ```
 
-## Body — bug fix (`/fix`)
+## Body — bug fix (`--kind fix`)
 
 ```markdown
 ## Le bug
