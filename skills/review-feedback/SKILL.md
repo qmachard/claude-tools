@@ -9,31 +9,14 @@ allowed-tools: Bash, Read, Edit, Write, Grep, Glob
 
 Load the review comments on a pull request and apply the corrections directly.
 
-## Interactive Stops (CRITICAL — overrides permission mode)
+## Policies
 
-Every confirmation, clarification, or choice point in this workflow **MUST** be performed by calling the `AskUserQuestion` tool — never as plain text expecting a reply, never as a "let me know" sentence, never as a presented summary followed by silence.
+The shared rules in `.claude/rules/` apply — `language.md`, `concision.md`, `interactive-stops.md` — and are not repeated here. Specific to this skill:
 
-- `AskUserQuestion` forces a real stop and waits for the user input, **even when permission mode is `bypassPermissions`**. Plain text prompts do NOT stop in bypass mode — Claude will silently continue.
-- This applies to: the Phase 3 apply gate, any ambiguous correction, and any failing test that needs guidance.
-- The commit at the end of Phase 4 is authorized by the Phase 3 gate. Pushing is NOT — never push.
-
-## Output Language (CRITICAL)
-
-Everything the user reads is written in **French**: the Phase 3 feedback summary, `AskUserQuestion` questions and options, correction explanations, blocker messages, final status. Use correct French with every accent (é, è, ê, à, ç, ô, î, ï, ù, û).
-
-The output blocks printed in this file are English templates — render them in French, keeping their structure, emoji, and variable names. Review comments quoted from the PR stay in their original language.
-
-Everything else stays in English: code, comments, identifiers, file and branch names, and commit messages.
-
-## Concision (CRITICAL)
-
-Default to the shortest output that does the job. Length is not proof of effort.
-
-- **Answers** — the Phase 3 summary is one line per comment. No restating the reviewer's comment in full, no preamble.
-- **Scope** — apply the requested corrections, nothing adjacent. A comment is not an invitation to refactor around it.
-- **Code comments** — explain a correction inline only when the *why* is non-obvious; otherwise the commit message carries it.
-- **Documentation** — patch the lines that changed. No new doc file unless a reviewer asked for one.
-- **Commits** — one-line subject; a body only when several corrections need distinguishing.
+- **Stops** — the Phase 3 apply gate, any ambiguous correction, and any failing test that needs guidance.
+- **Commit, never push** — the Phase 3 gate authorizes the Phase 4 commit. Pushing is the user's call.
+- **Answers** — the Phase 3 summary is one line per comment, without restating the reviewer.
+- **Scope** — apply the requested corrections only; a comment is not an invitation to refactor around it.
 
 ## Context
 

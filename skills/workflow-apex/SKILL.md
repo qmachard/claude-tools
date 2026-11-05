@@ -7,38 +7,14 @@ description: Systematic implementation using APEX methodology (Analyze-Plan-Exec
 
 Systematic implementation framework using team agents for high-quality, tracked development.
 
-## Interactive Stops (CRITICAL — overrides permission mode)
+## Policies
 
-When `{auto_mode}` is **false**, every confirmation, clarification, or choice point in this workflow **MUST** be performed by calling the `AskUserQuestion` tool — never as plain text expecting a reply, never as a "let me know" sentence, never as a presented summary followed by silence.
+The shared rules in `.claude/rules/` apply — `language.md`, `concision.md`, `interactive-stops.md` — and are not repeated here. Specific to this skill:
 
-- `AskUserQuestion` forces a real stop and waits for the user input, **even when permission mode is `bypassPermissions`**. Plain text prompts do NOT stop in bypass mode — Claude will silently continue.
-- This rule applies to every step instruction containing: "ask user", "ask the user", "present and ask", "present (unless `{auto_mode}`)", "wait for confirmation", "wait for user confirmation", "clarify ambiguities", "confirm with user", "choose between options", validation gates, branch/PR/commit/push confirmations, destructive operations, edit/overwrite confirmations.
-- In `{auto_mode}` (when true): skip the question and apply the documented default — do not call `AskUserQuestion`.
-- Garde-fous marked "NEVER" (push, overwrite, auto-commit, silent doc changes) MUST use `AskUserQuestion` regardless of `{auto_mode}` value.
-- **Exception — `{pr_mode}`**: the `-p`/`--pr` flag is itself an explicit authorization to push and open a PR. When `{pr_mode}` is true, do NOT ask before pushing or creating the PR — push and create the PR directly (the branch is already guaranteed non-`main`/`master`, verified at init step-00b). The other garde-fous (overwrite, auto-commit of unrelated changes, silent doc changes) still apply.
-
-## Output Language (CRITICAL)
-
-Everything the user reads is written in **French**: step summaries, plans and analyses presented in chat, `AskUserQuestion` questions and options, validation and review reports, blocker messages, final recap. Use correct French with every accent (é, è, ê, à, ç, ô, î, ï, ù, û).
-
-The output blocks printed in this file and in `steps/*.md` are English templates — render them in French, keeping their structure, emoji, and variable names.
-
-Everything else stays in English: code, comments, identifiers, file and branch names, commit messages, saved output files (`templates/*.md`), and agent-to-agent prompts. Team agents are instructed in English; their findings are reported back to the user in French.
-
-**Exception — pull requests**: PR titles and bodies are written in **French, in plain language** for a developer who doesn't know this part of the codebase. Follow `references/pr-description.md` (title format, body template, writing rules).
-
-## Concision (CRITICAL)
-
-Default to the shortest output that does the job. Length is not proof of effort.
-
-- **Answers** — lead with the result. Summarize; go into detail only when the user asks for it.
-- **Scope** — do exactly what was asked. No adjacent refactor, no unrequested file, no "while I'm here" extra.
-- **Code comments** — only for a non-obvious *why*. Never restate the line below.
-- **Documentation** — patch the lines that changed. No new doc file unless asked, no rewrite of sections that still hold.
-- **Commits** — one-line subject; a body only when the change genuinely needs one.
-- **PRs** — the short, plain-language French template from `references/pr-description.md`; omit sections with nothing to say.
-- **Step reports** — the output blocks in `steps/*.md` are already the short form. Render them as-is, without surrounding prose.
-- **Agent prompts** — repeat this rule to every agent you spawn, and ask for the finding/result, not a write-up of how it got there.
+- **Auto mode** — when `{auto_mode}` is true, skip confirmations and apply the documented default.
+- **PR mode** — `-p`/`--pr` is itself the explicit authorization to push and open a PR: when `{pr_mode}` is true, push and create it without asking (the branch is guaranteed non-`main`/`master` at step-00b). The other NEVER guardrails (overwrite, auto-commit of unrelated changes, silent doc changes) still ask.
+- **PRs** — title and body follow `references/pr-description.md` (feature/change template).
+- **Saved output** — `templates/*.md` files stay in English.
 
 ## Review (`{examine_mode}`)
 

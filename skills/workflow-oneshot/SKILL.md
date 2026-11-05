@@ -8,27 +8,13 @@ argument-hint: "[-b] [-pr] [-w] <task description>"
 
 Ship small features fast. Explore minimal context, code, validate. Done.
 
-## Output Language (CRITICAL)
+## Policies
 
-Everything the user reads is written in **French**: step summaries, progress lines, `AskUserQuestion` questions and options, validation reports, blocker messages, final recap. Use correct French with every accent (é, è, ê, à, ç, ô, î, ï, ù, û).
+The shared rules in `.claude/rules/` apply — `language.md`, `concision.md`, `interactive-stops.md` — and are not repeated here. Specific to this skill:
 
-The output blocks printed in this file and in `steps/*.md` are English templates — render them in French, keeping their structure, emoji, and variable names.
-
-Everything else stays in English: code, comments, identifiers, file and branch names, commit messages, generated documents, and agent-to-agent prompts.
-
-**Exception — pull requests**: PR titles and bodies are written in **French, in plain language** for a developer who doesn't know this part of the codebase. Follow `references/pr-description.md` (title format, body template, writing rules).
-
-## Concision (CRITICAL)
-
-Default to the shortest output that does the job. Length is not proof of effort.
-
-- **Answers** — what changed, in one or two lines. Detail only when the user asks for it.
-- **Scope** — do exactly what was asked, nothing adjacent (see Constraints below).
-- **Code comments** — only for a non-obvious *why*. Never restate the line below.
+- **Answers** — what changed, in one or two lines.
 - **Documentation** — patch the lines that changed. No new doc file, ever.
-- **Commits** — one-line subject; a body only when the change genuinely needs one.
-- **PRs** — the short, plain-language French template from `references/pr-description.md`; omit sections with nothing to say.
-- **Step reports** — the output blocks in `steps/*.md` are already the short form. Render them as-is, without surrounding prose.
+- **PRs** — title and body follow `references/pr-description.md` (feature/change template).
 
 No review pass here: OneShot ships small, verified changes. When a change warrants an adversarial review, run `/apex -x` instead.
 
