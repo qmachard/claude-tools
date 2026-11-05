@@ -1,7 +1,7 @@
 # claude-tools
 
-Personal Claude Code development framework: agents and skills shared across projects,
-installed by script into `.claude/`.
+Personal Claude Code development framework: agents, skills, rules and hooks shared
+across projects, installed by script into `.claude/`.
 
 ## Prerequisite
 
@@ -23,7 +23,8 @@ From the root of a project:
 gh api repos/qmachard/claude-tools/contents/install.sh -H "Accept: application/vnd.github.raw" | sh
 ```
 
-The installer asks where to install, then shows tick-boxes for the agents and skills:
+The installer asks where to install, then shows tick-boxes for each category (agents,
+skills, rules, hooks):
 
 ```
   Agents
@@ -56,6 +57,7 @@ files as yours and refusing to touch them.
 sh install.sh --all                                  # everything, project scope
 sh install.sh --scope global --agents team-pm,team-ux --skills none
 sh install.sh --agents 1,3-5 --skills all            # indices and ranges work too
+sh install.sh --skills all --hooks none              # every category defaults to all
 sh install.sh --ref v1.2.0                           # install from a tag or branch
 ```
 
@@ -64,7 +66,7 @@ falls back to a numbered prompt when the terminal can't do raw mode.
 
 ## Updating
 
-Re-run the installer. Installing is additive: it replaces the agents and skills you
+Re-run the installer. Installing is additive: it replaces the components you
 pick and leaves everything else in place, so a run that only refreshes one skill never
 removes the ones you installed earlier. The manifest at `.claude/.claude-tools.json`
 keeps tracking them all.
@@ -83,6 +85,8 @@ mode unless you pass `--force`.
 claude-tools/
 ├── agents/        # subagent definitions (*.md)   → .claude/agents/
 ├── skills/        # skills (<name>/SKILL.md)      → .claude/skills/
+├── rules/         # always-on policies (*.md)     → .claude/rules/
+├── hooks/         # hook scripts (*.sh)           → .claude/hooks/ + settings.json
 ├── install.sh     # installer
 ├── lib/tui.sh     # the checkbox UI, sourced from the downloaded archive
 └── scripts/validate.sh
@@ -94,10 +98,29 @@ Drop the file in and commit — nothing to declare.
 
 - **Agent**: `agents/<name>.md`, with `name` and `description` in the frontmatter.
 - **Skill**: `skills/<name>/SKILL.md`, plus any supporting files alongside it.
+- **Rule**: `rules/<name>.md`. Claude Code loads every file in `.claude/rules/` into each
+  session, so put here what must hold everywhere — skills reference rules instead of
+  copying them.
+- **Hook**: `hooks/<name>.sh`, with a `# claude-tools: event=<Event> matcher=<Matcher>`
+  line in its header. The installer registers it in `settings.json` from that line
+  (merging with `python3`; without it, it prints the entry to add by hand).
+
+## Rules and hooks
+
+| Component | What it does |
+| :--- | :--- |
+| `rules/language.md` | Chat in French; code, commits and files in English; PRs in plain French |
+| `rules/concision.md` | Shortest output that does the job, strict scope |
+| `rules/interactive-stops.md` | Every confirmation goes through `AskUserQuestion`, even in bypass mode |
+| `hooks/guard-push.sh` | Blocks `git push` to `main`/`master` (explicit ref, `--all`, or a bare push from that branch) |
+
+A rule is a request the model follows; a hook is enforced. Anything that must never
+happen belongs in a hook.
 
 Keep a skill's frontmatter `name` equal to its folder name: Claude Code resolves skills
 by folder, so a diverging `name` is a trap. `scripts/validate.sh` warns about it, and
-checks agent frontmatter and installer syntax:
+checks agent frontmatter, rules, hook headers, installer syntax, and runs the
+`guard-push` test cases:
 
 ```bash
 ./scripts/validate.sh

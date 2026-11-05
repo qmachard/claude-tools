@@ -53,6 +53,57 @@ for f in skills/*/references/pr-description.md; do
   fi
 done
 
+echo "→ checking rules"
+for f in rules/*.md; do
+  [ -e "$f" ] || continue
+  if grep -q '^# ' "$f"; then echo "  ok   $f"; else echo "  FAIL $f: no '# ' title"; status=1; fi
+done
+
+echo "→ checking hooks"
+for f in hooks/*.sh; do
+  [ -e "$f" ] || continue
+  # The installer reads event and matcher from this header to register the hook.
+  if ! grep -q '^# claude-tools:.*event=' "$f"; then
+    echo "  FAIL $f: no '# claude-tools: event=...' header"; status=1
+  elif ! sh -n "$f" 2>/dev/null; then
+    echo "  FAIL $f: syntax"; status=1
+  else
+    echo "  ok   $f"
+  fi
+done
+
+echo "→ testing guard-push"
+# expected exit code | branch | command
+guard_cases='2|feature|git push origin main
+2|feature|git push origin HEAD:main
+2|feature|git push origin +master
+2|feature|git push --all
+2|feature|git status && git push origin refs/heads/main
+0|feature|git push -u origin feature
+0|feature|git push
+0|feature|git push --force-with-lease origin feature
+0|feature|git push origin feature-main
+0|feature|git commit -m \"push to main\"
+2|main|git push
+2|main|git push origin HEAD
+0|main|git push -u origin feature'
+guard_repo=$(mktemp -d)
+git -C "$guard_repo" init -q
+guard_fail=0
+while IFS='|' read -r want branch cmd; do
+  git -C "$guard_repo" symbolic-ref HEAD "refs/heads/$branch"
+  got=0
+  printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$cmd" \
+    | (cd "$guard_repo" && sh "$OLDPWD/hooks/guard-push.sh") 2>/dev/null || got=$?
+  if [ "$got" != "$want" ]; then
+    echo "  FAIL [$branch] $cmd → exit $got, expected $want"; guard_fail=1
+  fi
+done <<EOF
+$guard_cases
+EOF
+rm -rf "$guard_repo"
+if [ "$guard_fail" = 0 ]; then echo "  ok   $(echo "$guard_cases" | wc -l | tr -d ' ') cases"; else status=1; fi
+
 echo "→ checking shell syntax"
 for f in install.sh lib/tui.sh; do
   if sh -n "$f" 2>/dev/null; then echo "  ok   $f"; else echo "  FAIL $f"; status=1; fi
