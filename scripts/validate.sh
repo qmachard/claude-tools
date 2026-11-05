@@ -42,15 +42,16 @@ for d in skills/*/; do
   fi
 done
 
-echo "→ checking shared references"
-# Skills install independently, so shared references are copied into each one.
-ref=""
-for f in skills/*/references/pr-description.md; do
-  [ -e "$f" ] || continue
-  if [ -z "$ref" ]; then ref="$f"; echo "  ok   $f"
-  elif cmp -s "$ref" "$f"; then echo "  ok   $f"
-  else echo "  FAIL $f differs from $ref"; status=1
-  fi
+echo "→ checking skill dependencies"
+# The installer pulls these in by folder name, so each one must exist.
+for f in skills/*/SKILL.md; do
+  reqs=$(sed -n 's/^# claude-tools:.*requires=\([^ ]*\).*/\1/p' "$f" | tr ',' ' ')
+  [ -n "$reqs" ] || continue
+  for r in $reqs; do
+    if [ -f "skills/$r/SKILL.md" ]; then echo "  ok   $(basename "$(dirname "$f")") → $r"
+    else echo "  FAIL $(basename "$(dirname "$f")") requires missing skill '$r'"; status=1
+    fi
+  done
 done
 
 echo "→ checking rules"

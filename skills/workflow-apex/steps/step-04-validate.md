@@ -4,22 +4,17 @@ Run the checks the project actually has, then check the acceptance criteria.
 
 ## Rules
 - NEVER claim checks pass when they don't
-- Always run typecheck/lint/tests
+- Always run `verify-runtime` — never a hand-rolled subset of it
 - Fix failures before proceeding
 - Report the outcome as a short status list — no commentary around it
 
 ## Process
 
-1. **Discover commands**: check package.json for available scripts
-2. **Run validation suite** (in order):
-   - Typecheck: `npm run typecheck` / `tsc --noEmit`
-   - Lint: `npm run lint`
-   - Existing tests: `npm run test`
-3. **Fix failures** on code YOU changed — report failures on unrelated code
-4. **Scan the diff once** for: unplanned files touched, unmet AC, leftover TODO/FIXME or debug statements
-5. **Second opinion with `team-pm`** — **only if `{examine_mode}`** (Agent, subagent_type: `team-pm`, **`run_in_background: false`**), and never in economy mode: checks the acceptance criteria against the code and flags spec/implementation gaps. Without `-x`, step 4 is the validation — do not spawn an agent to redo it.
-6. **Format code** if formatter available
-7. **Present results** — status list only, one line per check
+1. **Run `verify-runtime`** (Skill tool) on what `{task_description}` changes: static checks, typecheck/lint/tests, then the real code path. Fix failures on code YOU changed — report failures on unrelated code
+2. **Scan the diff once** for: unplanned files touched, unmet AC, leftover TODO/FIXME or debug statements
+3. **Second opinion with `team-pm`** — **only if `{examine_mode}`** (Agent, subagent_type: `team-pm`, **`run_in_background: false`**), and never in economy mode: checks the acceptance criteria against the code and flags spec/implementation gaps. Without `-x`, step 4 is the validation — do not spawn an agent to redo it.
+4. **Format code** if formatter available
+5. **Present results** — status list only, one line per check
 
 ## Critical
 - If `{teams_mode}`: the execution workflow has already returned — its per-task verdicts are input here, not a substitute for running the real validation suite

@@ -6,4 +6,4 @@ Output blocks printed in skills and their `steps/*.md` are English templates —
 
 Everything else stays in English: code, comments, identifiers, debug logs, file and branch names, commit messages, saved or generated files, and agent-to-agent prompts. Agents are instructed in English; their findings are reported back to the user in French.
 
-**Exception — pull requests**: PR titles and bodies are written in **French, in plain language**, for a developer who doesn't know this part of the codebase. When the skill in use ships `references/pr-description.md`, follow it (title format, body template, writing rules).
+**Exception — pull requests**: PR titles and bodies are written in **French, in plain language**, for a developer who doesn't know this part of the codebase. Open them through the `ship` skill, which carries the title format, body templates and writing rules.

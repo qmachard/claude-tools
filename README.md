@@ -97,13 +97,26 @@ claude-tools/
 Drop the file in and commit — nothing to declare.
 
 - **Agent**: `agents/<name>.md`, with `name` and `description` in the frontmatter.
-- **Skill**: `skills/<name>/SKILL.md`, plus any supporting files alongside it.
+- **Skill**: `skills/<name>/SKILL.md`, plus any supporting files alongside it. A skill
+  that invokes others declares them with a `# claude-tools: requires=a,b` line in its
+  frontmatter; the installer then pulls them in automatically.
 - **Rule**: `rules/<name>.md`. Claude Code loads every file in `.claude/rules/` into each
   session, so put here what must hold everywhere — skills reference rules instead of
   copying them.
 - **Hook**: `hooks/<name>.sh`, with a `# claude-tools: event=<Event> matcher=<Matcher>`
   line in its header. The installer registers it in `settings.json` from that line
   (merging with `python3`; without it, it prints the entry to add by hand).
+
+## Atomic skills
+
+Workflows (`apex`, `fix`, `oneshot`) orchestrate; atomic skills do one job and are
+invoked by the workflows — or directly, when their description matches the request.
+
+| Skill | Job |
+| :--- | :--- |
+| `verify-runtime` | Static checks, the project's build/typecheck/lint/tests, then the real code path |
+| `ship` | Explicit-path commit, guarded push, plain-French PR (`references/pr-description.md`) |
+| `review-feedback` | Apply the review comments of a PR |
 
 ## Rules and hooks
 
@@ -119,7 +132,7 @@ happen belongs in a hook.
 
 Keep a skill's frontmatter `name` equal to its folder name: Claude Code resolves skills
 by folder, so a diverging `name` is a trap. `scripts/validate.sh` warns about it, and
-checks agent frontmatter, rules, hook headers, installer syntax, and runs the
+checks agent frontmatter, skill dependencies, rules, hook headers, installer syntax, and runs the
 `guard-push` test cases:
 
 ```bash

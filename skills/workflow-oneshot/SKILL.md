@@ -1,4 +1,5 @@
 ---
+# claude-tools: requires=ship,verify-runtime
 name: oneshot
 description: Fast feature implementation for small tasks — Explore, Code, Validate. Use instead of apex for focused, single-scope changes.
 argument-hint: "[-b] [-pr] [-w] <task description>"
@@ -14,7 +15,7 @@ The shared rules in `.claude/rules/` apply — `language.md`, `concision.md`, `i
 
 - **Answers** — what changed, in one or two lines.
 - **Documentation** — patch the lines that changed. No new doc file, ever.
-- **PRs** — title and body follow `references/pr-description.md` (feature/change template).
+- **Atomic skills** — validation runs through `verify-runtime`, commit/push/PR through `ship`.
 
 No review pass here: OneShot ships small, verified changes. When a change warrants an adversarial review, run `/apex -x` instead.
 
