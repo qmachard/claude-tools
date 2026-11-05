@@ -116,7 +116,7 @@ invoked by the workflows — or directly, when their description matches the req
 | :--- | :--- |
 | `reproduce-bug` | Reproduce a bug and pin its root cause (log technique when it won't reproduce) |
 | `plan-change` | Context, file-by-file plan, PR split check, task graph |
-| `verify-runtime` | Static checks, the project's build/typecheck/lint/tests, then the real code path |
+| `verify` | Static checks, then the project's build/typecheck/lint/tests — never a real-conditions run |
 | `adversarial-review` | Reviewers per dimension, verified findings, resolution — on request only |
 | `reconcile-docs` | Patch PRD / architecture / UX docs to match what was built, after approval |
 | `ship` | Explicit-path commit, guarded push, plain-French PR (`references/pr-description.md`) |
@@ -131,7 +131,8 @@ Claude Code's system prompt and its tool descriptions already cover generic hygi
 | Component | What it does |
 | :--- | :--- |
 | `rules/language.md` | Chat in French; code, commits and files in English; PRs in plain French |
-| `rules/concision.md` | Shortest output that does the job |
+| `rules/concision.md` | Shortest output that does the job; no redundant sentence in the UI you build |
+| `rules/testing.md` | Never test in real conditions — automated checks only, the user tests |
 | `rules/interactive-stops.md` | Every confirmation goes through `AskUserQuestion`, even in bypass mode |
 | `hooks/guard-push.sh` | Blocks `git push` to `main`/`master` (explicit ref, `--all`, or a bare push from that branch) |
 
