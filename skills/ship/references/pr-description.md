@@ -4,7 +4,7 @@ Every PR opened through `ship` has its **title and body written in French**, for
 
 ## Writing rules
 
-- **French, every accent** (é, è, ê, à, ç, ô, î, ï, ù, û). Code identifiers, file paths and commands stay as-is, in backticks.
+- Code identifiers, file paths and commands stay as-is, in backticks.
 - **Why before how** — open with the problem or need, in terms of behavior (what the user/system did before, what it does now), not in terms of files.
 - **Plain language** — short sentences, active voice. Define any domain term, acronym or internal concept on first use (`le *slug* — l'identifiant lisible dans l'URL`). An analogy is welcome when the mechanism is abstract.
 - **No diff paraphrase** — never list files one by one with "modifié X". Group by intent; mention a file only when the reviewer needs to look at it.
@@ -58,15 +58,4 @@ Every PR opened through `ship` has its **title and body written in French**, for
 
 ## Points d'attention
 <Effets de bord possibles, cas non couverts. Omettre si rien.>
-```
-
-## Creating the PR
-
-Pass the body through a quoted heredoc so accents, backticks and `$` survive untouched:
-
-```bash
-gh pr create --title "<titre en français>" --body "$(cat <<'BODY'
-<corps en français>
-BODY
-)"
 ```

@@ -1,8 +1,8 @@
 # Adversarial Review — Workflow Script
 
-Used only when the caller passes `--teams` (the user's explicit opt-in to the `Workflow` tool). Each dimension's findings get verified as soon as that dimension finishes — no barrier.
+For `--teams` only. Findings of each dimension are verified as soon as that dimension finishes.
 
-Pass `args` as a real JSON value: `{ scope: "<diff range>", dimensions: [{ key, focus }, ...], agentType: "code-reviewer" }` — drop `agentType` when no `code-reviewer` agent is installed. Launch it, then **wait for the completion notification** before classifying — the tool returns a run ID, not the findings.
+`args`: `{ scope: "<diff range>", dimensions: [{ key, focus }, ...], agentType: "code-reviewer" }` — drop `agentType` when no `code-reviewer` agent is installed.
 
 ```js
 export const meta = {

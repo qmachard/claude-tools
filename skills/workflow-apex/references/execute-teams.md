@@ -1,40 +1,14 @@
 # Execute — Orchestrated (`--teams`)
 
-Drive parallel task execution with the `Workflow` tool. You are the orchestrator — NEVER implement code yourself.
+You orchestrate; the workflow's agents implement. No question can be asked once it runs — the last gate was the `plan-change` confirmation.
 
-## Rules
-- NEVER write implementation code yourself — delegate to the workflow's agents
-- `{teams_mode}` (the `--teams` flag) IS the user's explicit opt-in to `Workflow` — do not reach this step otherwise
-- The workflow implements and reports; **YOU** own every git write (see Commit & Push below)
-- No `AskUserQuestion` inside a workflow — agents cannot reach the user. The last gate was the `plan-change` confirmation
-- Never pass `mode` / `bypassPermissions` to an agent — subagents inherit the session's permission mode
+1. **Payload** — `args`: `{ levels: [[task, ...], ...], context: "<context excerpt from plan-change>" }`, each task with `id`, `title`, `objective`, `files`, `criteria`, `agent` (`team-dev-front` · `team-dev-back` · `team-dev`).
+2. **Size** — 1-2 tasks: plain `Agent` calls instead. More: the script below, at most 5 implementers per level, within the session's workflow size guideline.
+3. **Launch** it and wait for its completion before going on.
+4. **Commit** — agents never touch git. Walk the results in dependency order: stage each task's files by explicit path (never `git add .` / `-A` / `git stash`), one gitmoji commit per task; with `-w`, push after each. Without `-w`, the push is left to `ship`.
+5. **Sync** — mark completed tasks done; report any task the verdict flagged.
 
-## Agent Selection
-
-Map each task to the right specialist via `agentType`:
-
-| Task Type | subagent_type |
-|-----------|---------------|
-| Frontend (components, pages, CSS, hooks) | `team-dev-front` |
-| Backend (API, DB, services, auth) | `team-dev-back` |
-| Full-stack or ambiguous | `team-dev` |
-
-## Process
-
-1. **Take the dependency levels** from `plan-change` — level N may only start once level N-1 is on disk.
-2. **Build the `args` payload**: `{ levels: [[task, ...], ...], context: "<context excerpt from plan-change>" }`. Each task carries `id`, `title`, `objective`, `files`, `criteria`, `agent`.
-3. **Launch the workflow** with the script below. Pass the payload as a real JSON value in `args` — never a JSON-encoded string.
-4. **Wait for the completion notification.** The tool returns a run ID immediately; the results arrive later. Do NOT verify before the notification lands.
-5. **Read the returned results** — one entry per task with its files, summary and verdict.
-6. **Commit & Push** — see below.
-7. **Sync task state**: `TaskUpdate` each completed task to `completed`; leave anything the verdict flagged as `in_progress` and report it.
-
-### Sizing
-- 1-2 tasks → skip the workflow entirely, use `Agent` with `run_in_background: false`
-- 3+ tasks → workflow, max 5 concurrent implementers per level
-- Keep the whole run under 15 agents unless the user asked for a bigger sweep
-
-## Workflow Script
+The barrier between levels is what enforces the dependency graph — keep it. Drop the verify stage for trivial tasks.
 
 ```js
 export const meta = {
@@ -83,7 +57,7 @@ ${t.criteria.join('\n')}
 ## Project context
 ${context}
 
-Read before writing. Follow the existing conventions exactly. Add no feature that is not in the objective.`
+Follow the existing conventions exactly. Add no feature that is not in the objective.`
 
 const verifyPrompt = (t, impl) => `Verify APEX task ${t.id} against its spec. Read the files on disk — do not trust the report.
 
@@ -113,17 +87,3 @@ for (let i = 0; i < levels.length; i++) {
 
 return results
 ```
-
-Adjust freely — drop the verify stage for trivial tasks, add `model` per agent when the default tier is wrong for the task. Keep the barrier between levels: it is what enforces the dependency graph.
-
-## Commit & Push (orchestrator only)
-
-Agents never touch git. Once the workflow returns, walk the results **in dependency order**:
-
-1. `git add <files from that task's result>` — explicit paths only, never `git add .` / `-A`, never `git stash`
-2. `git commit -m "<gitmoji> <task title>"`
-3. If `{worktree_mode}`: `git push -u origin {branch_name}` on the first push, then plain `git push`. No confirmation — the user opted in via `-w`.
-
-If `{branch_mode}` without `-w`, commit per task and leave the push to `ship`.
-
-Then return to the APEX flow: Verify.
