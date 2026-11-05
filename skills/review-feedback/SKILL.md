@@ -1,156 +1,39 @@
 ---
 name: review-feedback
-description: Load PR review feedback and apply corrections immediately
+description: Load the review comments of a pull request and apply the corrections — classify each comment, confirm, fix, test, commit. Use when the user asks to handle, address or apply PR review feedback.
 argument-hint: "[PR number | owner/repo#N | PR URL]"
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob
 ---
 
-# Review Feedback — Apply PR Review Corrections
-
-Load the review comments on a pull request and apply the corrections directly.
-
-## Policies
-
-The shared rules in `.claude/rules/` apply — `language.md`, `concision.md`, `interactive-stops.md` — and are not repeated here. Specific to this skill:
-
-- **Stops** — the Phase 3 apply gate, any ambiguous correction, and any failing test that needs guidance.
-- **Commit, never push** — the Phase 3 gate authorizes the Phase 4 commit. Pushing is the user's call.
-- **Answers** — the Phase 3 summary is one line per comment, without restating the reviewer.
-- **Scope** — apply the requested corrections only; a comment is not an invitation to refactor around it.
+# Review Feedback
 
 ## Context
 
 - Current branch: !`git branch --show-current`
-- Working tree status: !`git status --short`
+- Working tree: !`git status --short`
 - Current PR: !`gh pr view --json number,title,state,url 2>/dev/null || echo "none"`
 
-## Usage
+## Process
 
-Invoke without an argument for the current PR, or pass a number, `owner/repo#N`, or a URL:
+1. **Fetch** — the PR from the argument (number, `owner/repo#N`, URL), else the current branch's. Its details, review threads and CI status — through `gh`, or the GitHub MCP tools where `gh` isn't available. No PR found → stop and say so.
+2. **Classify** each comment: **required** (directly applicable) · **discussion** (needs an answer before acting) · **suggestion** (nice-to-have).
+3. **Present** — one line per comment, without restating the reviewer, then ask: apply · show only · need more info first.
 
-```
-/review-feedback                                    # current PR
-/review-feedback 123                                # PR #123
-/review-feedback owner/repo#123                     # external PR
-/review-feedback https://github.com/owner/repo/pull/123
-```
+   ```
+   📋 PR #<n> "<title>" — <CI status>
+   Required (<n>)
+   - file.ts:42 → <change>
+   Discussions (<n>)
+   - <question>
+   Suggestions (<n>)
+   - <idea>
+   ```
 
-## State Variables
+4. **Apply** — the required corrections, one by one, nothing around them. An ambiguous one → ask instead of picking an interpretation. Run the project's tests; a failure → show it and ask.
+5. **Commit** — one commit whose message lists the comments addressed, one line each. The step-3 gate authorizes the commit; **never push** — that's the user's call.
 
-```
-{pr_ref}              - PR number, owner/repo#N, or URL (defaults to current branch's PR)
-{pr_title}            - PR title
-{required_changes}    - Comments that map to a directly applicable change
-{discussions}         - Comments needing clarification before acting
-{suggestions}         - Nice-to-have comments, not critical
-{files_modified}      - Files changed while applying corrections
-```
-
-## Workflow
+## Output
 
 ```
-Phase 1 Fetch → Phase 2 Analyze → Phase 3 Present → Phase 4 Act
-```
-
-### Phase 1 — Fetch
-
-Retrieve the PR details and its review comments:
-
-1. **Determine the PR**: use the argument if provided, otherwise infer it from the current branch
-2. **Fetch details**: `gh pr view <PR>`
-3. **Fetch comments**: `gh api repos/:owner/:repo/pulls/:number/comments`
-4. **Fetch review status**: `gh pr status` for the overall state
-
-**Stop if:**
-- No PR on the current branch AND no argument provided
-- The PR does not exist or is not accessible
-
-### Phase 2 — Analyze
-
-Parse and synthesize the feedback:
-
-1. Group comments by file
-2. Classify each comment:
-   - **Required changes** — directly applicable
-   - **Discussions** — need clarification before acting
-   - **Suggestions** — nice-to-have, not critical
-3. Check CI and test statuses
-4. Produce a structured summary
-
-### Phase 3 — Present
-
-Display the feedback, grouped by classification:
-
-```
-📋 PR: #123 "Feature title"
-👤 Reviewer: you
-✅ Status: Ready for changes
-
-Required changes (3)
-- file.ts:42 → Change X to Y (specifics)
-- api.ts:18 → Add missing validation
-- test.ts:8 → Update assertion
-
-Discussions (2)
-- Should we handle edge case Z?
-
-Suggestions (1)
-- Consider refactoring helper function
-```
-
-**Then ask (via `AskUserQuestion`)** whether to apply the corrections:
-- Apply them → continue to Phase 4
-- Show only, change nothing → stop
-- More information needed first → pause
-
-### Phase 4 — Act
-
-Apply the corrections one by one:
-
-1. For each correction:
-   - Locate the file and line
-   - Apply the change
-   - Check the syntax when possible
-   - **Explain the correction** — why it was applied, in a code comment or in the commit message
-2. Run the tests if the project has any (`npm test`, `bun test`, …)
-3. If tests fail: show the errors and ask for guidance
-4. Commit with a message that states what was applied
-
-**Stop if:**
-- The user cancels
-- Too many changes are ambiguous — ask for clarification instead of guessing
-- Tests fail after a correction
-
-### Final
-
-- Show the resulting diff
-- Report the status: `✅ Done — PR ready for push`
-
-## Rules
-
-- **CONTEXT-AWARE**: infer the PR from the current branch by default
-- **NO GUESSING**: when a change is ambiguous, ask instead of picking an interpretation
-- **TEST-DRIVEN**: run the tests after applying corrections, whenever the project has them
-- **REVERSIBLE**: every change lands in git, so it stays easy to undo
-- **DOCUMENTED CHANGES**: the commit message says which comments were addressed — one line each, no essay
-- **NEVER PUSH**: commit only; pushing is the user's call
-
-## Example
-
-```bash
-$ /review-feedback
-📋 PR #42 "Add user auth"
-👤 Your comments (3)
-
-Required changes:
-1. src/auth.ts:15 → Add null check for user
-2. src/api.ts:42 → Fix type error
-3. tests/auth.test.ts:8 → Update mock
-
-Apply these corrections? → yes
-✅ Fixed src/auth.ts
-✅ Fixed src/api.ts
-✅ Fixed tests/auth.test.ts
-✅ Tests passing
-✅ Commit created: "🐛 Apply review feedback on user auth"
+✅ <n> corrections applied · tests ✓ · commit <sha> — ready to push
 ```

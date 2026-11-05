@@ -122,12 +122,16 @@ invoked by the workflows — or directly, when their description matches the req
 | `ship` | Explicit-path commit, guarded push, plain-French PR (`references/pr-description.md`) |
 | `review-feedback` | Apply the review comments of a PR |
 
+### Writing a skill or rule
+
+Claude Code's system prompt and its tool descriptions already cover generic hygiene: read before editing, stay in scope, no unrequested comments or docs, honest reporting, background agents, task and workflow mechanics, git safety. A skill carries only what they don't — the domain procedure, its gates, its output block. Restating the defaults costs context on every load and dilutes what is actually specific.
+
 ## Rules and hooks
 
 | Component | What it does |
 | :--- | :--- |
 | `rules/language.md` | Chat in French; code, commits and files in English; PRs in plain French |
-| `rules/concision.md` | Shortest output that does the job, strict scope |
+| `rules/concision.md` | Shortest output that does the job |
 | `rules/interactive-stops.md` | Every confirmation goes through `AskUserQuestion`, even in bypass mode |
 | `hooks/guard-push.sh` | Blocks `git push` to `main`/`master` (explicit ref, `--all`, or a bare push from that branch) |
 

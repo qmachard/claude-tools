@@ -4,39 +4,27 @@ description: Reproduce a bug and pin down its root cause before touching any cod
 argument-hint: "<error message, stack trace or symptom>"
 ---
 
-# Reproduce Bug — Root Cause First
+# Reproduce Bug
 
-You are an investigator, not a fixer. No fix is proposed or written here.
+Investigate; don't fix. The only code you may add is the tracked `[DEBUG:` logs below.
 
-## Rules
-
-- Reproduce before theorizing. A root cause that was never reproduced is a guess — label it as one.
-- Never modify code, except for the tracked `[DEBUG:` logs of the log technique.
-- Never log secrets or PII (passwords, tokens, API keys, session IDs, emails, card numbers).
-
-## Process
-
-1. **Read the evidence** — full error message and stack trace; parse file paths, line numbers, error type.
-2. **Reproduce** — run the exact command or action that triggers it; reduce it to minimal steps.
-   Cannot reproduce (user's environment only, intermittent, timing-sensitive) → apply the log technique in `references/log-technique.md`: add `[DEBUG:<kind>]` logs at entry, decision, transformation and async points, track each in a table, then ask the user to run it and share the output (`AskUserQuestion`). Repeat until the output explains the failure.
-3. **Hypotheses** — 3 to 5 possible causes, ranked; for each, the evidence for and against and how to test it. Test them, cheapest first.
-4. **Investigate** — `Grep` the error pattern, read the stack-trace files, `git log` / `git blame` the failing lines. When the impact crosses module boundaries, ask `team-architect` (Agent, `run_in_background: false`) to map the dependencies around the failing code.
-5. **Confirm** — unless the caller runs in auto mode, ask the user for missing context and to confirm the root cause (`AskUserQuestion`).
+1. **Evidence** — the full error and stack trace: files, lines, error type.
+2. **Reproduce** — run the exact trigger and reduce it to minimal steps. A root cause never reproduced is a guess: label it so.
+   Won't reproduce here (user's environment, intermittent, timing) → `references/log-technique.md`: add `[DEBUG:<kind>]` logs at entry, decision, transformation and async points, track each one, ask the user to run it and share the output, repeat until the output explains the failure. Never log secrets or PII.
+3. **Hypotheses** — 3 to 5 causes, ranked, each with evidence for and against; test the cheapest first. `git log` / `git blame` the failing lines. When the impact crosses module boundaries, have `team-architect` map the dependencies around the failing code.
+4. **Confirm** — unless the caller is in auto mode, ask the user for missing context and to confirm the root cause.
 
 ## Output
 
 ```
 🐞 Root cause
-| Field          | Value                     |
-|----------------|---------------------------|
 | Error          | <type — message>          |
 | Reproducible   | Yes / No (log technique)  |
 | Steps          | <minimal repro>           |
 | Root cause     | <cause>                   |
 | Affected files | <files>                   |
 | Scope          | isolated / widespread     |
-| Complexity     | low / medium / high       |
 | Debug logs     | none / <n> tracked        |
 ```
 
-Every tracked `[DEBUG:` log must be removed before the fix ships — `grep -rn "\[DEBUG:" .` must come back empty. Then return to the caller's next step, if a workflow invoked this skill.
+Tracked `[DEBUG:` logs must all be gone before the fix ships: `grep -rn "\[DEBUG:" .` comes back empty.
