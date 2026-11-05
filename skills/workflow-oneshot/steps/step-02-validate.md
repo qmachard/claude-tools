@@ -26,20 +26,9 @@ Validate the implementation, fix issues, commit, and optionally create a PR.
 
 Invoke the `verify-runtime` skill (Skill tool) on what `{task_description}` changes. Fix only what you broke; do NOT fix pre-existing lint/type errors unrelated to your changes.
 
-### 2. Reconcile Project Docs (only if the change materially touches them)
+### 2. Reconcile Project Docs
 
-OneShot is deliberately minimal, so this runs **only when project docs exist AND this change actually deviates from or extends them**. Otherwise skip silently.
-
-1. **Check for a material decision** — did this task swap a library, add a pattern/endpoint/data model, change a user flow/screen/component, or drop/add/reshape product scope? If not → skip, note nothing.
-2. **Locate docs** (skip a dimension whose doc is absent — never create one):
-   - Architecture → `docs/architecture.md`
-   - UX → `docs/ux.md`, `docs/ux-design.md`, or `docs/ux/*.md`
-   - PRD → `docs/prd.md` or `docs/prd/*.md`
-3. **Draft surgical updates** — for each affected dimension that has a doc, spawn the owning agent in parallel (distinct files, no conflict; never `git stash` / `git add .` — see [[feedback-git-parallel-agents]]):
-   - `team-architect` → architecture doc · `team-ux` → UX doc (UI work) · `team-pm` → PRD
-   - Each produces a **minimal patch** (only what changed; preserve voice/structure/frontmatter; record drops/deferrals explicitly — no rewrites).
-   - This is the one exception to OneShot's "no subagents" rule; keep it to the affected doc(s) only.
-4. **Confirm before persisting** (garde-fou — NEVER silent doc changes): present the proposed changes and **MUST use `AskUserQuestion`** — "Apply" / "Skip". On Apply, write the edits and include the doc files in the commit below.
+Invoke the `reconcile-docs` skill (Skill tool) — only when project docs exist AND this change deviates from or extends them. Otherwise skip silently. Include the approved doc files in the commit below.
 
 ### 3. Ship (if branch_mode)
 

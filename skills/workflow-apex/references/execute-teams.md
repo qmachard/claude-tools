@@ -1,4 +1,4 @@
-# Step 03 — Execute (Orchestrated)
+# Execute — Orchestrated (`--teams`)
 
 Drive parallel task execution with the `Workflow` tool. You are the orchestrator — NEVER implement code yourself.
 
@@ -6,7 +6,7 @@ Drive parallel task execution with the `Workflow` tool. You are the orchestrator
 - NEVER write implementation code yourself — delegate to the workflow's agents
 - `{teams_mode}` (the `--teams` flag) IS the user's explicit opt-in to `Workflow` — do not reach this step otherwise
 - The workflow implements and reports; **YOU** own every git write (see Commit & Push below)
-- No `AskUserQuestion` inside a workflow — agents cannot reach the user. The last gate was step-02b
+- No `AskUserQuestion` inside a workflow — agents cannot reach the user. The last gate was the `plan-change` confirmation
 - Never pass `mode` / `bypassPermissions` to an agent — subagents inherit the session's permission mode
 
 ## Agent Selection
@@ -21,10 +21,10 @@ Map each task to the right specialist via `agentType`:
 
 ## Process
 
-1. **Group tasks by dependency level** from step-02b — level N may only start once level N-1 is on disk.
-2. **Build the `args` payload**: `{ levels: [[task, ...], ...], context: "<analysis excerpt from step-01>" }`. Each task carries `id`, `title`, `objective`, `files`, `criteria`, `agent`.
+1. **Take the dependency levels** from `plan-change` — level N may only start once level N-1 is on disk.
+2. **Build the `args` payload**: `{ levels: [[task, ...], ...], context: "<context excerpt from plan-change>" }`. Each task carries `id`, `title`, `objective`, `files`, `criteria`, `agent`.
 3. **Launch the workflow** with the script below. Pass the payload as a real JSON value in `args` — never a JSON-encoded string.
-4. **Wait for the completion notification.** The tool returns a run ID immediately; the results arrive later. Do NOT load step-04 before the notification lands.
+4. **Wait for the completion notification.** The tool returns a run ID immediately; the results arrive later. Do NOT verify before the notification lands.
 5. **Read the returned results** — one entry per task with its files, summary and verdict.
 6. **Commit & Push** — see below.
 7. **Sync task state**: `TaskUpdate` each completed task to `completed`; leave anything the verdict flagged as `in_progress` and report it.
@@ -124,10 +124,6 @@ Agents never touch git. Once the workflow returns, walk the results **in depende
 2. `git commit -m "<gitmoji> <task title>"`
 3. If `{worktree_mode}`: `git push -u origin {branch_name}` on the first push, then plain `git push`. No confirmation — the user opted in via `-w`.
 
-If `{branch_mode}` without `-w`, commit per task and leave the push to step-09.
+If `{branch_mode}` without `-w`, commit per task and leave the push to `ship`.
 
-## Completion Condition
-When this step is complete, immediately load and execute `step-04-validate.md`. Do not stop between this step and the next step.
-
-## Next
-Load `step-04-validate.md`
+Then return to the APEX flow: Verify.

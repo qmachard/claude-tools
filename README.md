@@ -114,7 +114,11 @@ invoked by the workflows — or directly, when their description matches the req
 
 | Skill | Job |
 | :--- | :--- |
+| `reproduce-bug` | Reproduce a bug and pin its root cause (log technique when it won't reproduce) |
+| `plan-change` | Context, file-by-file plan, PR split check, task graph |
 | `verify-runtime` | Static checks, the project's build/typecheck/lint/tests, then the real code path |
+| `adversarial-review` | Reviewers per dimension, verified findings, resolution — on request only |
+| `reconcile-docs` | Patch PRD / architecture / UX docs to match what was built, after approval |
 | `ship` | Explicit-path commit, guarded push, plain-French PR (`references/pr-description.md`) |
 | `review-feedback` | Apply the review comments of a PR |
 
