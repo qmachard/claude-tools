@@ -111,13 +111,14 @@ Drop the file in and commit — nothing to declare.
 
 Workflows (`apex`, `fix`, `oneshot`) orchestrate; atomic skills do one job and are
 invoked by the workflows — or directly, when their description matches the request.
+Code review is not one of them: `apex -x` and `fix -r` call Claude Code's built-in
+`/code-review` (plus `/security-review` when the diff touches auth, input or secrets).
 
 | Skill | Job |
 | :--- | :--- |
 | `reproduce-bug` | Reproduce a bug and pin its root cause (log technique when it won't reproduce) |
 | `plan-change` | Context, file-by-file plan, PR split check, task graph |
 | `verify` | Static checks, then the project's build/typecheck/lint/tests — never a real-conditions run |
-| `adversarial-review` | Reviewers per dimension, verified findings, resolution — on request only |
 | `reconcile-docs` | Patch PRD / architecture / UX docs to match what was built, after approval |
 | `ship` | Explicit-path commit, guarded push, plain-French PR (`references/pr-description.md`) |
 | `review-feedback` | Apply the review comments of a PR |
