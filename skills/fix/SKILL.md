@@ -1,5 +1,4 @@
 ---
-# claude-tools: requires=issue-brief,reproduce-bug,verify,reconcile-docs,ship
 name: fix
 argument-hint: "[-a] [-r] [-w] [-pr] [--issue <n>] <error description>"
 description: Systematic bug fix — reproduce and find the root cause, choose a solution, implement it, check it, then optional review and PR. Orchestrates the reproduce-bug, verify, reconcile-docs and ship skills.

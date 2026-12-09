@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate repository contents and the installer.
+# Validate the plugin's contents.
 
 set -euo pipefail
 
@@ -42,18 +42,6 @@ for d in skills/*/; do
   fi
 done
 
-echo "→ checking skill dependencies"
-# The installer pulls these in by folder name, so each one must exist.
-for f in skills/*/SKILL.md; do
-  reqs=$(sed -n 's/^# claude-tools:.*requires=\([^ ]*\).*/\1/p' "$f" | tr ',' ' ')
-  [ -n "$reqs" ] || continue
-  for r in $reqs; do
-    if [ -f "skills/$r/SKILL.md" ]; then echo "  ok   $(basename "$(dirname "$f")") → $r"
-    else echo "  FAIL $(basename "$(dirname "$f")") requires missing skill '$r'"; status=1
-    fi
-  done
-done
-
 echo "→ checking rules"
 for f in rules/*.md; do
   [ -e "$f" ] || continue
@@ -61,13 +49,12 @@ for f in rules/*.md; do
 done
 
 echo "→ checking hooks"
-for f in hooks/*.sh; do
+for f in hooks/*.sh scripts/session-rules.sh; do
   [ -e "$f" ] || continue
-  # The installer reads event and matcher from this header to register the hook.
-  if ! grep -q '^# claude-tools:.*event=' "$f"; then
-    echo "  FAIL $f: no '# claude-tools: event=...' header"; status=1
-  elif ! sh -n "$f" 2>/dev/null; then
+  if ! sh -n "$f" 2>/dev/null; then
     echo "  FAIL $f: syntax"; status=1
+  elif ! grep -qF "\${CLAUDE_PLUGIN_ROOT}/$f" hooks/hooks.json; then
+    echo "  FAIL $f: not registered in hooks/hooks.json"; status=1
   else
     echo "  ok   $f"
   fi
@@ -112,10 +99,5 @@ for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json hooks/hooks.
   fi
 done
 if [ -d bin ]; then echo "  FAIL bin/: claude.ai rejects a plugin with a top-level bin/"; status=1; fi
-
-echo "→ checking shell syntax"
-for f in install.sh lib/tui.sh scripts/session-rules.sh; do
-  if sh -n "$f" 2>/dev/null; then echo "  ok   $f"; else echo "  FAIL $f"; status=1; fi
-done
 
 exit "$status"

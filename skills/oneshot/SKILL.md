@@ -1,5 +1,4 @@
 ---
-# claude-tools: requires=issue-brief,verify,reconcile-docs,ship
 name: oneshot
 description: Fast implementation of a small, single-scope change — find the 2-3 files that matter, code it, verify it, ship it. Use for a small feature, UI tweak or obvious fix in a familiar stack; use dev for cross-cutting or ambiguous work.
 argument-hint: "[-b] [-pr] [-w] [--issue <n>] <task description>"
