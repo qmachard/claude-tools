@@ -1,0 +1,14 @@
+{
+  "name": "qmachard",
+  "description": "qmachard's Claude Code toolkit",
+  "owner": {
+    "name": "qmachard"
+  },
+  "plugins": [
+    {
+      "name": "devflow",
+      "source": "./",
+      "description": "Agents, workflows (apex, fix, oneshot, epic, idea) and atomic skills, with GitHub issue support, rules and a push guard."
+    }
+  ]
+}
