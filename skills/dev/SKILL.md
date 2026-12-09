@@ -1,5 +1,4 @@
 ---
-# claude-tools: requires=issue-brief,plan-change,verify,reconcile-docs,ship
 name: dev
 description: Systematic implementation of a feature or multi-file change — plan, execute, verify, then optional tests, code review, doc reconciliation and PR. Orchestrates the plan-change, verify, reconcile-docs and ship skills.
 argument-hint: "[-a] [-x] [-t] [-e] [-b] [-p] [-w] [--teams] [--issue <n> [--step <N>] [--base <branch>]] <task description>"

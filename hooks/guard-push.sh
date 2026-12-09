@@ -1,11 +1,10 @@
 #!/bin/sh
-# claude-tools: event=PreToolUse matcher=Bash
 # Block `git push` to main/master.
 #
 # Exit 2 blocks the call and hands stderr back to Claude. Anything else lets it run,
 # so a parse miss fails open: this guards against slips, it is not a sandbox.
 #
-# POSIX sh + sed/awk only, so it runs wherever the installer does.
+# POSIX sh + sed/awk only, so it runs on any machine.
 
 cmd=$(sed -nE 's/.*"command"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)".*/\1/p' | head -1)
 [ -n "$cmd" ] || exit 0
