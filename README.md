@@ -20,10 +20,6 @@ A plugin cannot ship `.claude/rules/`, so `scripts/session-rules.sh` prints the 
 start (a `SessionStart` hook; stdout becomes context), skipping any rule the project or `~/.claude`
 already holds as a file. `guard-push` is registered by the same `hooks/hooks.json`.
 
-**Projects installed by the former script** — their `.claude/` copies load alongside the plugin
-(and still expose `/apex`): delete the files listed in `.claude/.claude-tools.json`, the manifest
-itself, and the `guard-push` entry of `.claude/settings.json`.
-
 ## Layout
 
 ```
