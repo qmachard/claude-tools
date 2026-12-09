@@ -1,11 +1,11 @@
 ---
 # claude-tools: requires=issue-brief,plan-change,verify,reconcile-docs,ship
-name: apex
+name: dev
 description: Systematic implementation of a feature or multi-file change — plan, execute, verify, then optional tests, code review, doc reconciliation and PR. Orchestrates the plan-change, verify, reconcile-docs and ship skills.
 argument-hint: "[-a] [-x] [-t] [-e] [-b] [-p] [-w] [--teams] [--issue <n> [--step <N>] [--base <branch>]] <task description>"
 ---
 
-# APEX
+# Dev
 
 Each stage is an atomic skill. Run them in order to the end; user feedback is applied inside the current stage.
 
@@ -40,8 +40,8 @@ Short flags, or the same intent in plain words ("avec review", "ouvre une PR"):
 ## Output
 
 ```
-🏁 APEX — <task>
+🏁 Dev — <task>
 ✓ Plan · ✓ Execute · ✓ Verify [· ✓ Tests] [· ✓ Review] · Docs: <status>
 Branch: <branch> → <base> · Commits: <n> · PR: <url or —> [· Issue: #<n>]
-[Follow-up PRs: 2. <slice> · 3. <slice> → relaunch /apex on the next slice]
+[Follow-up PRs: 2. <slice> · 3. <slice> → relaunch /dev on the next slice]
 ```

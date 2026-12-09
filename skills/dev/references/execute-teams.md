@@ -12,8 +12,8 @@ The barrier between levels is what enforces the dependency graph — keep it. Dr
 
 ```js
 export const meta = {
-  name: 'apex-execute',
-  description: 'Implement APEX tasks level by level, verifying each one as it lands',
+  name: 'dev-execute',
+  description: 'Implement the planned tasks level by level, verifying each one as it lands',
   phases: [
     { title: 'Implement', detail: 'one agent per task, parallel within a dependency level' },
     { title: 'Verify', detail: 'file-boundary and acceptance-criteria check per task' },
@@ -43,7 +43,7 @@ const VERDICT = {
   },
 }
 
-const implPrompt = (t, context) => `Implement this APEX task. Do NOT commit, stage, or stash anything — the orchestrator owns git.
+const implPrompt = (t, context) => `Implement this planned task. Do NOT commit, stage, or stash anything — the orchestrator owns git.
 
 ## Task ${t.id}: ${t.title}
 ${t.objective}
@@ -59,7 +59,7 @@ ${context}
 
 Follow the existing conventions exactly. Add no feature that is not in the objective.`
 
-const verifyPrompt = (t, impl) => `Verify APEX task ${t.id} against its spec. Read the files on disk — do not trust the report.
+const verifyPrompt = (t, impl) => `Verify planned task ${t.id} against its spec. Read the files on disk — do not trust the report.
 
 Allowed files: ${t.files.join(', ')}
 Reported files: ${(impl?.files || []).join(', ')}

@@ -1,6 +1,6 @@
 ---
 name: epic
-description: Frame a new epic together — no code. Challenge the idea, optionally call the UX or architect agent, write the epic plan into the epic's GitHub issue, create the epic branch, slice it into testable feature steps, print one /apex prompt per step and offer to launch the next wave as sessions (one /apex session per step).
+description: Frame a new epic together — no code. Challenge the idea, optionally call the UX or architect agent, write the epic plan into the epic's GitHub issue, create the epic branch, slice it into testable feature steps, print one /dev prompt per step and offer to launch the next wave as sessions (one /dev session per step).
 argument-hint: "[--ux] [--archi] [--prompts <issue>] [--session <issue>] <issue | epic idea>"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "[--ux] [--archi] [--prompts <issue>] [--session <issue>] <issue 
 
 Thinking partner first, writer second. The output is **a plan and prompts only**: the plan in the
 **body of the epic's GitHub issue** (never a file in the repo — the code keeps only final docs), a
-branch `epic-<issue>-<slug>`, and one `/apex` prompt per feature step. Each step is then built by a
+branch `epic-<issue>-<slug>`, and one `/dev` prompt per feature step. Each step is then built by a
 separate agent — launched here as one session per step (phase 7) or by the user — in its own PR
 **into the epic branch**; the epic merges into the default branch once, through the recette step's PR.
 
@@ -115,7 +115,7 @@ before it merges into the default branch.
    at 65 000 characters. The plan's `Pilotage` line carries the validated Levier, Phase and Effort.
 3. Product decisions taken in phase 1 that change scope go in the PRD part that owns them (edit the
    part, not the index); new requirements go in the project's FR→epic map if it keeps one.
-   Architecture docs are **not** touched here — each feature PR reconciles them (apex `reconcile-docs`).
+   Architecture docs are **not** touched here — each feature PR reconciles them (dev `reconcile-docs`).
 4. If `docs/` changed: run the project's formatter and doc checks on the touched files.
 
 ### Phase 5 — Epic branch
@@ -138,11 +138,11 @@ from the issue body and returns the fenced blocks, which you print verbatim. Und
 session is already fresh — run this phase inline.
 
 Print one fenced block per feature step, in launch order, grouped by wave
-(`Vague 1 — en parallèle : 2, 3`). Each prompt is one apex call — `issue-brief` reads the plan, the
+(`Vague 1 — en parallèle : 2, 3`). Each prompt is one dev call — `issue-brief` reads the plan, the
 contract and the step from the issue, so the prompt carries only the pointers:
 
 ```
-/apex -p --issue <issue> --step <N> --base <epic-branch> <résultat en une phrase>
+/dev -p --issue <issue> --step <N> --base <epic-branch> <résultat en une phrase>
 ```
 
 The recette step uses the same call with `--step <N>` of the recette; its PR targets the default
@@ -178,7 +178,7 @@ already hold the merged PRs of the previous one.
    desktop app, `mcp__ccd_session__start_session`; neither available → say so, print the prompts, stop):
    - `source_url`: the repo URL from `git remote get-url origin`; `source_revision`: the epic branch;
    - `title`: `epic #<issue> · étape <N> — <résultat>`; `tags`: `["epic-<issue>"]`;
-   - `prompt`: that step's `/apex` prompt from phase 6, verbatim (under `--session`, build it inline
+   - `prompt`: that step's `/dev` prompt from phase 6, verbatim (under `--session`, build it inline
      from the phase 6 template);
    - never `permission_mode: "plan"` — nobody watches the approval prompt; model and effort inherited.
 4. **Report** — one line per step: `Étape <N> — <résultat> → <session id>`, then one line: once the

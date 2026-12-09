@@ -15,7 +15,7 @@ The repository is its own plugin marketplace (`.claude-plugin/marketplace.json`,
 1. On claude.ai → **Customize → Plugins** (`claude.ai/customize/plugins`), add the marketplace
    `qmachard/claude-tools`, then enable `devflow`. On a Team/Enterprise plan, an owner can sync it
    instead from **Organization settings → Plugins & skills**.
-2. Start a new cloud session: `/devflow:apex`, `/devflow:epic`… — or the bare `/apex` when no other
+2. Start a new cloud session: `/devflow:dev`, `/devflow:epic`… — or the bare `/dev` when no other
    skill uses that name.
 
 A plugin cannot ship `.claude/rules/`, so `scripts/session-rules.sh` prints the rules at session
@@ -148,9 +148,9 @@ Drop the file in and commit — nothing to declare.
 
 ## Atomic skills
 
-Workflows (`apex`, `fix`, `oneshot`, `epic`, `idea`) orchestrate; atomic skills do one job and are
+Workflows (`dev`, `fix`, `oneshot`, `epic`, `idea`) orchestrate; atomic skills do one job and are
 invoked by the workflows — or directly, when their description matches the request.
-Code review is not one of them: `apex -x` and `fix -r` call Claude Code's built-in
+Code review is not one of them: `dev -x` and `fix -r` call Claude Code's built-in
 `/code-review` (plus `/security-review` when the diff touches auth, input or secrets).
 
 | Skill | Job |
@@ -163,17 +163,17 @@ Code review is not one of them: `apex -x` and `fix -r` call Claude Code's built-
 | `review-feedback` | Apply the review comments of a PR |
 | `issue-brief` | Turn a GitHub issue (or one step of an epic plan) into the task brief, base branch and PR link line |
 
-## GitHub issues: idea → epic → apex
+## GitHub issues: idea → epic → dev
 
 ```
 /idea <idée>                      → issue labeled `idea`, framed (insight, risk, plan, impact)
 /epic <issue>                     → plan in the issue body, branch epic-<issue>-<slug>, one prompt per step
-/apex -p --issue <n> --step <N> --base epic-<n>-<slug>   → one PR per step, into the epic branch
-/apex -p --issue <n>              → a plain issue: branch feat/<n>-<slug>, PR with `Closes #<n>`
+/dev -p --issue <n> --step <N> --base epic-<n>-<slug>   → one PR per step, into the epic branch
+/dev -p --issue <n>              → a plain issue: branch feat/<n>-<slug>, PR with `Closes #<n>`
 /fix -pr --issue <n>              → same for a bug
 ```
 
-`/epic --session <issue>` launches the next wave of steps as cloud sessions, one `/apex` each. The
+`/epic --session <issue>` launches the next wave of steps as cloud sessions, one `/dev` each. The
 plan lives in the issue, never in the repo. All GitHub calls go through `gh api` REST
 (`rules/github.md`): porcelain and GraphQL are refused in cloud sessions.
 
