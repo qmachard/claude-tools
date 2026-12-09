@@ -1,0 +1,6 @@
+{
+  "name": "devflow",
+  "description": "Agents, workflows (dev, fix, oneshot, epic, idea) and atomic skills, with GitHub issue support, rules and a push guard.",
+  "author": { "name": "qmachard" },
+  "repository": "https://github.com/qmachard/claude-tools"
+}

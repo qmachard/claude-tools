@@ -16,6 +16,7 @@ REF="main"
 MANIFEST_NAME=".claude-tools.json"
 
 SCOPE=""
+SOURCE=""
 WANT_AGENTS=""
 WANT_SKILLS=""
 WANT_RULES=""
@@ -38,6 +39,7 @@ Usage: install.sh [options]
   --hooks <sel>            all | none | comma-separated names
   --all                    everything, no questions asked
   --ref <ref>              branch or tag to install from (default: main)
+  --source <dir>           install from a local checkout instead of GitHub (no gh needed)
   --prune                  also remove what a previous run installed but this one didn't pick
   --force                  overwrite files this installer doesn't track
   -h, --help               this message
@@ -57,6 +59,7 @@ while [ $# -gt 0 ]; do
     --hooks) WANT_HOOKS="${2:-}"; INTERACTIVE=0; shift 2 ;;
     --all) WANT_AGENTS="all"; WANT_SKILLS="all"; WANT_RULES="all"; WANT_HOOKS="all"; INTERACTIVE=0; shift ;;
     --ref) REF="${2:-}"; shift 2 ;;
+    --source) SOURCE="${2:-}"; shift 2 ;;
     --prune) PRUNE=1; shift ;;
     --force) FORCE=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -79,18 +82,26 @@ ask() {
 }
 
 # --- fetch --------------------------------------------------------------------
-command -v gh >/dev/null 2>&1 || die "the GitHub CLI (gh) is required: https://cli.github.com"
-gh auth status >/dev/null 2>&1 || die "not authenticated; run: gh auth login"
+# --source skips GitHub: a cloud setup script has the checkout but no gh credentials.
+if [ -n "$SOURCE" ]; then
+  [ -d "$SOURCE/skills" ] || die "$SOURCE is not a claude-tools checkout"
+  SRC=$(cd "$SOURCE" && pwd)
+  REF="local:$(git -C "$SRC" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  info "installing from $SRC"
+else
+  command -v gh >/dev/null 2>&1 || die "the GitHub CLI (gh) is required: https://cli.github.com"
+  gh auth status >/dev/null 2>&1 || die "not authenticated; run: gh auth login"
 
-TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT INT TERM
+  TMP=$(mktemp -d)
+  trap 'rm -rf "$TMP"' EXIT INT TERM
 
-info "fetching $REPO@$REF"
-gh api "repos/$REPO/tarball/$REF" > "$TMP/src.tar.gz" 2>/dev/null \
-  || die "could not download $REPO@$REF — check the ref and your access"
-tar -xzf "$TMP/src.tar.gz" -C "$TMP"
-SRC=$(find "$TMP" -maxdepth 1 -type d -name '*claude-tools*' | head -1)
-[ -n "$SRC" ] || die "unexpected archive layout"
+  info "fetching $REPO@$REF"
+  gh api "repos/$REPO/tarball/$REF" > "$TMP/src.tar.gz" 2>/dev/null \
+    || die "could not download $REPO@$REF — check the ref and your access"
+  tar -xzf "$TMP/src.tar.gz" -C "$TMP"
+  SRC=$(find "$TMP" -maxdepth 1 -type d -name '*claude-tools*' | head -1)
+  [ -n "$SRC" ] || die "unexpected archive layout"
+fi
 
 # The TUI lives in the archive, so a piped one-liner still gets it.
 TUI=0

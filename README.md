@@ -1,7 +1,43 @@
 # claude-tools
 
 Personal Claude Code development framework: agents, skills, rules and hooks shared
-across projects, installed by script into `.claude/`.
+across projects. Two ways to get it:
+
+- **Plugin `devflow`** — once per account, every session gets it, cloud included, with nothing
+  committed in the projects. See [Cloud runner](#cloud-runner-plugin).
+- **Installer** — copies the files into a project's `.claude/` or your `~/.claude/`.
+
+## Cloud runner (plugin)
+
+The repository is its own plugin marketplace (`.claude-plugin/marketplace.json`, marketplace
+`qmachard`, plugin `devflow`): skills, agents and `hooks/hooks.json` are discovered at the root.
+
+1. On claude.ai → **Customize → Plugins** (`claude.ai/customize/plugins`), add the marketplace
+   `qmachard/claude-tools`, then enable `devflow`. On a Team/Enterprise plan, an owner can sync it
+   instead from **Organization settings → Plugins & skills**.
+2. Start a new cloud session: `/devflow:dev`, `/devflow:epic`… — or the bare `/dev` when no other
+   skill uses that name.
+
+A plugin cannot ship `.claude/rules/`, so `scripts/session-rules.sh` prints the rules at session
+start (a `SessionStart` hook; stdout becomes context), skipping any rule the project or `~/.claude`
+already holds as a file. `guard-push` is registered by the same `hooks/hooks.json`.
+
+No version is pinned: the plugin follows the default branch, so a merge here reaches every new session.
+
+**Moving a project to the plugin** — a project that still commits its own `.claude/skills` copies
+loads both; drop the copies (the files listed in `.claude/.claude-tools.json`, and the manifest)
+so the plugin is the only source.
+
+### Without the plugin: environment setup script
+
+When the plugin route isn't available, attach `claude-tools` to the session and install it
+globally from the checkout — the setup script has no `gh` credentials, hence `--source`:
+
+```bash
+if [ -d claude-tools ]; then sh claude-tools/install.sh --source claude-tools --scope global --all; fi
+```
+
+The catch: it only works in sessions that have `claude-tools` attached.
 
 ## Prerequisite
 
@@ -59,6 +95,7 @@ sh install.sh --scope global --agents team-pm,team-ux --skills none
 sh install.sh --agents 1,3-5 --skills all            # indices and ranges work too
 sh install.sh --skills all --hooks none              # every category defaults to all
 sh install.sh --ref v1.2.0                           # install from a tag or branch
+sh install.sh --source ../claude-tools --all         # from a local checkout, no gh needed
 ```
 
 Any flag turns off the onboarding, which is what makes the script usable in CI. It also
@@ -83,13 +120,14 @@ mode unless you pass `--force`.
 
 ```
 claude-tools/
+├── .claude-plugin/  # plugin.json + marketplace.json (plugin `devflow`)
 ├── agents/        # subagent definitions (*.md)   → .claude/agents/
 ├── skills/        # skills (<name>/SKILL.md)      → .claude/skills/
 ├── rules/         # always-on policies (*.md)     → .claude/rules/
-├── hooks/         # hook scripts (*.sh)           → .claude/hooks/ + settings.json
+├── hooks/         # hook scripts (*.sh)           → .claude/hooks/ + settings.json; hooks.json for the plugin
 ├── install.sh     # installer
 ├── lib/tui.sh     # the checkbox UI, sourced from the downloaded archive
-└── scripts/validate.sh
+└── scripts/       # validate.sh, session-rules.sh (plugin rules)
 ```
 
 ## Add a component
@@ -105,13 +143,14 @@ Drop the file in and commit — nothing to declare.
   copying them.
 - **Hook**: `hooks/<name>.sh`, with a `# claude-tools: event=<Event> matcher=<Matcher>`
   line in its header. The installer registers it in `settings.json` from that line
-  (merging with `python3`; without it, it prints the entry to add by hand).
+  (merging with `python3`; without it, it prints the entry to add by hand). Add the same
+  entry to `hooks/hooks.json` for the plugin, with `${CLAUDE_PLUGIN_ROOT}` in the path.
 
 ## Atomic skills
 
-Workflows (`apex`, `fix`, `oneshot`) orchestrate; atomic skills do one job and are
+Workflows (`dev`, `fix`, `oneshot`, `epic`, `idea`) orchestrate; atomic skills do one job and are
 invoked by the workflows — or directly, when their description matches the request.
-Code review is not one of them: `apex -x` and `fix -r` call Claude Code's built-in
+Code review is not one of them: `dev -x` and `fix -r` call Claude Code's built-in
 `/code-review` (plus `/security-review` when the diff touches auth, input or secrets).
 
 | Skill | Job |
@@ -122,6 +161,28 @@ Code review is not one of them: `apex -x` and `fix -r` call Claude Code's built-
 | `reconcile-docs` | Patch PRD / architecture / UX docs to match what was built, after approval |
 | `ship` | Explicit-path commit, guarded push, plain-French PR (`references/pr-description.md`) |
 | `review-feedback` | Apply the review comments of a PR |
+| `issue-brief` | Turn a GitHub issue (or one step of an epic plan) into the task brief, base branch and PR link line |
+
+## GitHub issues: idea → epic → dev
+
+```
+/idea <idée>                      → issue labeled `idea`, framed (insight, risk, plan, impact)
+/epic <issue>                     → plan in the issue body, branch epic-<issue>-<slug>, one prompt per step
+/dev -p --issue <n> --step <N> --base epic-<n>-<slug>   → one PR per step, into the epic branch
+/dev -p --issue <n>              → a plain issue: branch feat/<n>-<slug>, PR with `Closes #<n>`
+/fix -pr --issue <n>              → same for a bug
+```
+
+`/epic --session <issue>` launches the next wave of steps as cloud sessions, one `/dev` each. The
+plan lives in the issue, never in the repo. All GitHub calls go through `gh api` REST
+(`rules/github.md`): porcelain and GraphQL are refused in cloud sessions.
+
+### What the skills read from a project
+
+They carry no project constant; each one is read from the project's `CLAUDE.md` and the docs it
+indexes, and skipped when absent: PRD index and phases, object-model doc and its admission rule,
+UX and architecture docs, seed/reset command, formatter and doc checks, brand spelling, and the
+GitHub Project that tracks epics (fields Levier · Phase · Effort).
 
 ### Writing a skill or rule
 
@@ -135,14 +196,15 @@ Claude Code's system prompt and its tool descriptions already cover generic hygi
 | `rules/concision.md` | Shortest output that does the job; no redundant sentence in the UI you build |
 | `rules/testing.md` | Never test in real conditions — automated checks only, the user tests |
 | `rules/interactive-stops.md` | Every confirmation goes through `AskUserQuestion`, even in bypass mode |
+| `rules/github.md` | GitHub through `gh api` REST; owner/repo from the remote; `Closes #<n>` |
 | `hooks/guard-push.sh` | Blocks `git push` to `main`/`master` (explicit ref, `--all`, or a bare push from that branch) |
 
 A rule is a request the model follows; a hook is enforced. Anything that must never
 happen belongs in a hook.
 
 Keep a skill's frontmatter `name` equal to its folder name: Claude Code resolves skills
-by folder, so a diverging `name` is a trap. `scripts/validate.sh` warns about it, and
-checks agent frontmatter, skill dependencies, rules, hook headers, installer syntax, and runs the
+by folder (and a plugin namespaces them by folder), so a diverging `name` is a trap. `scripts/validate.sh` warns about it, and
+checks agent frontmatter, skill dependencies, rules, hook headers, plugin manifests, installer syntax, and runs the
 `guard-push` test cases:
 
 ```bash
