@@ -11,11 +11,11 @@ allowed-tools: Bash, Read, Edit, Write, Grep, Glob
 
 - Current branch: !`git branch --show-current`
 - Working tree: !`git status --short`
-- Current PR: !`gh pr view --json number,title,state,url 2>/dev/null || echo "none"`
+- Current branch: !`git branch --show-current`
 
 ## Process
 
-1. **Fetch** — the PR from the argument (number, `owner/repo#N`, URL), else the current branch's. Its details, review threads and CI status — through `gh`, or the GitHub MCP tools where `gh` isn't available. No PR found → stop and say so.
+1. **Fetch** — the PR from the argument (number, `owner/repo#N`, URL), else the current branch's. Its details, review threads and CI status — through `gh api` (`rules/github.md`; open PR of the branch: `pulls?head={owner}:{branch}&state=open`). No PR found → stop and say so.
 2. **Classify** each comment: **required** (directly applicable) · **discussion** (needs an answer before acting) · **suggestion** (nice-to-have).
 3. **Present** — one line per comment, without restating the reviewer, then ask: apply · show only · need more info first.
 
